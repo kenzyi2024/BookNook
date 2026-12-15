@@ -3,8 +3,7 @@ import gsap from 'gsap';
 import logoImg from '../../assets/logo.png';
 
 /**
- * Animated brand hero (logo + tagline). No auth logic — used as the left/top
- * panel of the AuthPage. Kept Clerk-free.
+ * Animated brand hero (logo + tagline). The left/top panel of Welcome.
  */
 export default function LandingPage() {
   const containerRef = useRef(null);

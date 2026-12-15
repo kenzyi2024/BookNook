@@ -1,25 +1,29 @@
 import { useState, useRef } from 'react';
-import { X, Camera, Check, Loader2, Moon, Sun, Wand2, Feather, User } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { X, Camera, Check, Loader2, Moon, Sun, Wand2, Feather, User, Sparkles } from 'lucide-react';
+import { useProfile } from '../../context/ProfileContext';
+import { aiSetting, setAiSetting } from '../../lib/ai';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../ui/ToastProvider';
 import { THEMES } from '../../lib/themes';
 import { fileToDataUrl } from '../../lib/image';
 import { useDialog } from '../../hooks/useDialog';
+import YourData from './YourData';
 
 /**
  * Account & personalization: profile picture, display name, and theme picker.
  */
-export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sampleBusy }) {
-  const { user, updateProfile } = useAuth();
+export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sampleBusy, books = [], onImport, onUndoImport, onErase }) {
+  const { profile: user, updateProfile } = useProfile();
   const { theme, setTheme, dark, toggleDark, hideReflections, setHideReflections } = useTheme();
   const toast = useToast();
   const fileRef = useRef(null);
   const dialogRef = useDialog(onClose);
 
-  const [name, setName] = useState(user?.name || user?.username || '');
+  const [name, setName] = useState(user.name);
   const [pic, setPic] = useState(user?.profilePicture || '');
   const [busy, setBusy] = useState(false);
+  const [ai, setAi] = useState(() => aiSetting() === 'on');
+  const toggleAi = () => { setAiSetting(!ai); setAi(!ai); };
 
 
   const onPickFile = async (e) => {
@@ -82,8 +86,7 @@ export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sa
           </button>
           <input ref={fileRef} type="file" accept="image/*" onChange={onPickFile} className="hidden" />
           <div className="min-w-0">
-            <p className="text-sm text-stone-500">Signed in as</p>
-            <p className="font-medium text-ink truncate">{user?.email}</p>
+            <p className="font-medium text-ink truncate">{user.name || 'Reader'}</p>
             <button onClick={() => fileRef.current?.click()} className="text-sm text-brand-600 font-semibold hover:underline mt-0.5">
               Change photo
             </button>
@@ -97,7 +100,7 @@ export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sa
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
-            className="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-400"
+            className="flex-1 min-w-0 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-400"
           />
           <button onClick={saveName} disabled={busy} className="bg-brand-500 hover:bg-brand-600 disabled:opacity-50 text-white font-semibold px-4 rounded-xl flex items-center gap-2">
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Save
@@ -111,13 +114,31 @@ export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sa
           role="switch"
           aria-checked={dark}
         >
-          <span className="flex items-center gap-2 text-sm font-medium text-ink">
+          <span className="flex items-center gap-2 text-left text-sm font-medium text-ink">
             {dark ? <Sun size={16} /> : <Moon size={16} />} Dark mode
           </span>
           <span className={`relative w-10 h-5 rounded-full transition-colors ${dark ? 'bg-brand-500' : 'bg-stone-300'}`}>
             <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${dark ? 'left-5' : 'left-0.5'}`} />
           </span>
         </button>
+
+        {/* AI permission */}
+        <button
+          onClick={toggleAi}
+          className="w-full flex items-center justify-between gap-2 mb-5 bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 hover:border-brand-300 transition-colors"
+          role="switch"
+          aria-checked={ai}
+        >
+          <span className="flex items-center gap-2 text-left text-sm font-medium text-ink">
+            <Sparkles size={16} /> AI features
+          </span>
+          <span className={`relative w-10 h-5 rounded-full transition-colors ${ai ? 'bg-brand-500' : 'bg-stone-300'}`}>
+            <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${ai ? 'left-5' : 'left-0.5'}`} />
+          </span>
+        </button>
+        <p className="text-xs text-stone-500 -mt-4 mb-5 px-1">
+          When you use one, the text it needs is sent to an AI company (Groq). When off, nothing is sent.
+        </p>
 
         {/* Reflection reminders toggle */}
         <button
@@ -126,7 +147,7 @@ export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sa
           role="switch"
           aria-checked={!hideReflections}
         >
-          <span className="flex items-center gap-2 text-sm font-medium text-ink">
+          <span className="flex items-center gap-2 text-left text-sm font-medium text-ink">
             <Feather size={16} /> Reflection reminders on home
           </span>
           <span className={`relative w-10 h-5 rounded-full transition-colors ${!hideReflections ? 'bg-brand-500' : 'bg-stone-300'}`}>
@@ -164,7 +185,7 @@ export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sa
               aria-checked={sampleLoaded}
               className="w-full flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 hover:border-brand-300 transition-colors disabled:opacity-60"
             >
-              <span className="flex items-center gap-2 text-sm font-medium text-ink">
+              <span className="flex items-center gap-2 text-left text-sm font-medium text-ink">
                 {sampleBusy ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />}
                 Sample library
               </span>
@@ -177,6 +198,8 @@ export default function AccountModal({ onClose, onToggleSample, sampleLoaded, sa
             </p>
           </div>
         )}
+
+        <YourData books={books} onImport={onImport} onUndoImport={onUndoImport} onErase={onErase} />
       </div>
     </div>
   );

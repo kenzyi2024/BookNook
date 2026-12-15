@@ -8,6 +8,7 @@
  */
 export function initAnalytics() {
   if (!import.meta.env.PROD) return;
+  if (!window.location.hostname.endsWith('.vercel.app')) return; // the script only exists there
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
 
   window.va =

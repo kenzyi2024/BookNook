@@ -2,7 +2,7 @@ import LegalLayout from './LegalLayout';
 
 // TODO: set the address you want people to reach you at.
 const CONTACT_EMAIL = 'privacy@booknook.app';
-const LAST_UPDATED = 'September 8, 2026';
+const LAST_UPDATED = 'December 15, 2026';
 
 const H = ({ children }) => (
   <h2 className="font-display font-bold text-xl text-ink mt-8 mb-2">{children}</h2>
@@ -13,62 +13,43 @@ export default function PrivacyPolicy() {
   return (
     <LegalLayout title="Privacy Policy" subtitle={`Last updated ${LAST_UPDATED}`}>
       <P>
-        BookNook is a personal reading tracker. This policy explains what we collect, why, and the
-        choices you have. We keep it short because we collect as little as possible.
+        BookNook is a private reading journal. Your library lives on your own device. There are no
+        accounts, and we can&rsquo;t see your books, notes or reading habits.
       </P>
 
-      <H>Information we collect</H>
+      <H>What stays on your device</H>
       <P>
-        <strong>Account details.</strong> When you sign up we store your email address and a display
-        name. If you register with a password, we store only a securely hashed version of it &mdash;
-        never the password itself. If you sign in with Google, we receive your email, name, and
-        profile picture from Google.
-      </P>
-      <P>
-        <strong>Your reading data.</strong> The books, reading sessions, ratings, notes, quotes,
-        journal entries, and other content you add are stored so we can show them back to you.
-      </P>
-      <P>
-        <strong>Technical data.</strong> Our host records standard server logs (such as IP address
-        and request time) for security and reliability, and we use privacy-friendly, cookieless
-        analytics to understand aggregate usage. This analytics data cannot identify you.
+        Your books, reading sessions, ratings, notes, quotes, journal, name, photo and settings are
+        saved in your browser&rsquo;s storage on the device you use, and nowhere else. If you clear
+        that storage or lose the device, we have no copy to give you, so please save a backup file
+        from Account &amp; appearance. Backup files contain your notes, so keep them somewhere private.
       </P>
 
-      <H>How we use your information</H>
+      <H>What leaves your device</H>
       <P>
-        We use your data to run the app: to authenticate you, save and display your library, and
-        power features you choose to use. We do not sell your personal information, and we do not use
-        it for advertising.
+        <strong>AI features, if you allow them.</strong> BookNook asks before the first use. When you
+        use an AI feature, the text it needs, such as book titles, your progress, or notes you ask it
+        to work with, passes through our server to an AI provider (Groq), which writes the answer. We
+        don&rsquo;t store or log that text. You can turn AI off at any time.
       </P>
-
-      <H>AI features</H>
       <P>
-        Some optional features (such as book analysis, recaps, and the reading companion) send the
-        relevant text to a third-party AI provider to generate a response. Only the content needed
-        for that feature is sent, and it is used to produce your result &mdash; not to identify you.
-        If you prefer not to share content this way, simply do not use those features.
+        <strong>Book search and covers.</strong> Titles and authors are sent to Google Books and Open
+        Library to find details and cover pictures, and covers load from their websites.
       </P>
-
-      <H>Storage and security</H>
       <P>
-        Your data is stored in a managed MongoDB database. Traffic is encrypted in transit over
-        HTTPS, passwords are hashed with bcrypt, and access to the app is protected by signed
-        session tokens. No system is perfectly secure, but we take reasonable measures to protect
-        your information.
+        <strong>Visiting the website.</strong> Our host, Vercel, keeps standard server logs (such as
+        IP address and request time), and we use its cookieless, anonymous visit counts.
       </P>
-
-      <H>Cookies and local storage</H>
       <P>
-        BookNook does not use advertising or third-party tracking cookies. We use your browser&rsquo;s
-        local storage to keep you signed in and to remember preferences like your theme. This data
-        stays in your browser. Our analytics is cookieless.
+        <strong>Music links.</strong> If you add a Spotify or YouTube playlist to the reading timer,
+        it loads from that service under its own privacy policy.
       </P>
+      <P>We don&rsquo;t sell information, show ads, or use tracking cookies.</P>
 
-      <H>Your choices</H>
+      <H>Deleting your data</H>
       <P>
-        You can edit your profile and reading data at any time inside the app. You can request that
-        we delete your account and associated data by contacting us at the address below. Signing out
-        clears your session from your browser.
+        &ldquo;Erase everything on this device&rdquo; in Account &amp; appearance deletes your library
+        immediately. Backup files you saved are yours to delete.
       </P>
 
       <H>Children</H>

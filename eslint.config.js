@@ -22,8 +22,8 @@ export default defineConfig([
     },
   },
   {
-    // Vitest unit tests run in Node.
-    files: ['**/*.test.js'],
+    // Tests, the AI function and the build config run in Node.
+    files: ['**/*.test.js', 'api/**/*.js', 'vite.config.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 ])

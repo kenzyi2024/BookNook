@@ -1,18 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
-import { Plus, Library, BarChart2, LogOut, KeyRound, Settings, Moon, Sun, Compass, Quote, User } from 'lucide-react';
+import { Plus, Library, BarChart2, Settings, Moon, Sun, Compass, Quote, User } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
-import ChangePasswordModal from '../auth/ChangePasswordModal';
-import AccountModal from '../auth/AccountModal';
+import AccountModal from '../account/AccountModal';
 import { useTheme } from '../../context/ThemeContext';
 
 /**
- * Top navigation: logo, view switcher, add-book, and a simple user menu
- * (avatar initial + email + logout).
+ * Top navigation: logo, add-book and a small menu, with the view switcher in
+ * the bar on wide screens and along the bottom, within thumb reach, on phones.
  */
-export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onToggleSample, sampleLoaded, sampleBusy }) {
+export default function Navbar({ activeTab, onTab, onAdd, user, showAccount, onShowAccount, onToggleSample, sampleLoaded, sampleBusy, books, onImport, onUndoImport, onErase }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showChangePassword, setShowChangePassword] = useState(false);
-  const [showAccount, setShowAccount] = useState(false);
   const { dark, toggleDark } = useTheme();
   const menuRef = useRef(null);
 
@@ -24,8 +21,6 @@ export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onTogg
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
 
-  const label = user?.username || user?.email || 'Account';
-
   const tabs = [
     { id: 'library', label: 'Library', icon: <Library size={16} /> },
     { id: 'discover', label: 'Discover', icon: <Compass size={16} /> },
@@ -35,7 +30,7 @@ export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onTogg
 
   return (
     <>
-    <nav className="bg-paper/85 backdrop-blur-md border-b border-brand-900/10 sticky top-0 z-[60]">
+    <nav className="bg-paper/85 backdrop-blur-md border-b border-brand-900/10 sticky top-0 z-[60] pt-[env(safe-area-inset-top)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
         <button
           onClick={() => onTab('library')}
@@ -45,7 +40,7 @@ export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onTogg
           <img src={logoImg} alt="BookNook" className="h-16 md:h-20 w-auto object-contain" />
         </button>
 
-        <div className="flex items-center gap-1 bg-brand-50 p-1.5 rounded-full border border-brand-900/5 shadow-inner">
+        <div className="hidden sm:flex items-center gap-1 bg-brand-50 p-1.5 rounded-full border border-brand-900/5 shadow-inner">
           {tabs.map((t) => {
             const active = activeTab === t.id;
             return (
@@ -59,7 +54,7 @@ export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onTogg
                 }`}
               >
                 {t.icon}
-                <span className="hidden sm:inline">{t.label}</span>
+                <span>{t.label}</span>
               </button>
             );
           })}
@@ -90,10 +85,6 @@ export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onTogg
 
             {menuOpen && (
               <div className="absolute right-0 mt-2 w-56 bg-surface border border-stone-200 rounded-2xl shadow-xl p-2 animate-in fade-in slide-in-from-top-2 z-50">
-                <div className="px-3 py-2 border-b border-stone-100 mb-1">
-                  <p className="text-xs text-stone-400 uppercase tracking-wider font-semibold">Signed in as</p>
-                  <p className="text-sm font-medium text-ink truncate">{label}</p>
-                </div>
                 <button
                   onClick={toggleDark}
                   className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
@@ -110,31 +101,11 @@ export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onTogg
                 <button
                   onClick={() => {
                     setMenuOpen(false);
-                    setShowAccount(true);
+                    onShowAccount(true);
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
                 >
                   <Settings size={16} /> Account & appearance
-                </button>
-                {!user?.isGuest && (
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setShowChangePassword(true);
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
-                  >
-                    <KeyRound size={16} /> Change password
-                  </button>
-                )}
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onLogout();
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-status-dnf hover:bg-red-50 transition-colors"
-                >
-                  <LogOut size={16} /> Log out
                 </button>
               </div>
             )}
@@ -142,14 +113,32 @@ export default function Navbar({ activeTab, onTab, onAdd, user, onLogout, onTogg
         </div>
       </div>
     </nav>
+    <nav aria-label="Main" className="sm:hidden fixed bottom-0 inset-x-0 z-[60] bg-surface/95 backdrop-blur-md border-t border-stone-200 pb-[env(safe-area-inset-bottom)]">
+      <div className="grid grid-cols-4">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => onTab(t.id)}
+            aria-current={activeTab === t.id ? 'page' : undefined}
+            className={`min-h-14 flex flex-col items-center justify-center gap-1 text-xs font-semibold ${activeTab === t.id ? 'text-brand-600' : 'text-stone-500'}`}
+          >
+            {t.icon}
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </nav>
 
-    {showChangePassword && <ChangePasswordModal onClose={() => setShowChangePassword(false)} />}
     {showAccount && (
       <AccountModal
-        onClose={() => setShowAccount(false)}
+        onClose={() => onShowAccount(false)}
         onToggleSample={onToggleSample}
         sampleLoaded={sampleLoaded}
         sampleBusy={sampleBusy}
+        books={books}
+        onImport={onImport}
+        onUndoImport={onUndoImport}
+        onErase={onErase}
       />
     )}
     </>

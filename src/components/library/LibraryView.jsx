@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { BookOpenCheck, Library, Sparkles, Loader2, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, MoreHorizontal, Wand2, Trash2, ListOrdered } from 'lucide-react';
+import { BookOpenCheck, Library, Sparkles, Loader2, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, MoreHorizontal, Wand2, ListOrdered } from 'lucide-react';
 import TBRPlanner from './TBRPlanner';
-import { genreNeedsHeal, markGenreHealed, classifyGenre } from '../../lib/genres';
 import { SORT_OPTIONS, sortBooks } from '../../lib/sortBooks';
 import { getGadgetPos, setGadgetPos } from '../../lib/gadgetPos';
 import { SUGGEST_FORMAT } from '../../lib/aiBooks';
@@ -12,7 +11,7 @@ import SuggestionsPanel from './SuggestionsPanel';
 import GadgetModal from './GadgetModal';
 import { ShelfWave1, ShelfWave2 } from './ShelfWaves';
 import { useApi } from '../../hooks/useApi';
-import { useAuth } from '../../context/AuthContext';
+import { useProfile } from '../../context/ProfileContext';
 import { useToast } from '../ui/ToastProvider';
 import Button from '../ui/Button';
 import PageHeader from '../ui/PageHeader';
@@ -36,10 +35,10 @@ const STATUS_SHELVES = [
   { id: 'dnf', title: 'Set Aside', icon: Library },
 ];
 
-export default function LibraryView({ books, onSelect, onAddBook, onToggleSample, sampleLoaded, onClearLibrary, onUpdateBook }) {
+export default function LibraryView({ books, onSelect, onAddBook, onToggleSample, sampleLoaded, onUpdateBook }) {
   const toast = useToast();
   const api = useApi();
-  const { user, updateProfile } = useAuth();
+  const { profile: user, updateProfile } = useProfile();
   const [filter, setFilter] = useState('all');
   const [separated, setSeparated] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
@@ -93,30 +92,6 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
   const persistCover = (id, patch) => {
     api.updateBook(id, patch).catch(() => {});
   };
-
-  // Background genre self-heal: AI-classify books with generic/unknown genres
-  // into the canonical list, once each, throttled to be gentle on the API.
-  useEffect(() => {
-    const todo = books.filter(genreNeedsHeal);
-    if (!todo.length) return;
-    let cancelled = false;
-    (async () => {
-      for (const b of todo) {
-        if (cancelled) break;
-        markGenreHealed(b._id);
-        try {
-          const genre = await classifyGenre(api.generateAI, b.title, b.author);
-          if (genre && genre !== b.genre) api.updateBook(b._id, { genre }).catch(() => {});
-        } catch {
-          /* leave as-is on failure */
-        }
-        await new Promise((r) => setTimeout(r, 1200));
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [books, api]);
 
   // Suggestions already shown this session — avoided on refresh so "refresh"
   // brings genuinely new books. Cleared when the panel is closed.
@@ -345,14 +320,6 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
                 >
                   <ListOrdered size={16} /> Plan TBR
                 </button>
-                {onClearLibrary && (
-                  <button
-                    onClick={() => { setMenuOpen(false); onClearLibrary(); }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-status-dnf hover:bg-red-50 transition-colors"
-                  >
-                    <Trash2 size={16} /> Clear library
-                  </button>
-                )}
               </div>
             )}
           </div>

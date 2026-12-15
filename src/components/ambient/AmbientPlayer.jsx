@@ -38,7 +38,7 @@ export default function AmbientPlayer() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-20 sm:bottom-5 right-4 sm:right-5 mb-[env(safe-area-inset-bottom)] z-40 flex flex-col items-end gap-3">
       {open && (
         <div className="w-56 bg-surface border border-stone-200 rounded-2xl shadow-xl p-3 animate-in fade-in slide-in-from-bottom-2">
           <div className="flex items-center justify-between mb-2 px-1">

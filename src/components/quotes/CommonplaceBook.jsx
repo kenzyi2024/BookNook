@@ -180,7 +180,7 @@ export default function CommonplaceBook({ books, onSelect, onUpdateBook }) {
                       <span className="block text-xs text-stone-400 truncate">{item.book.author}{item.page ? ` · p.${item.page}` : ''}</span>
                     </span>
                   </button>
-                  <div className="flex items-center shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                  <div className="flex items-center shrink-0 opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                     <button
                       onClick={() => setShareQuote(item)}
                       aria-label="Share quote"

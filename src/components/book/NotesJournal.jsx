@@ -122,7 +122,7 @@ function JournalView({ book, onUpdate }) {
   const deleteEntry = (idx) => {
     const original = book.journalEntries || [];
     const target = entries[idx];
-    onUpdate({ journalEntries: original.filter((e) => e !== target && e._id !== target._id) });
+    onUpdate({ journalEntries: original.filter((e) => e !== target) });
   };
 
   return (
@@ -176,7 +176,7 @@ function JournalView({ book, onUpdate }) {
               <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: ACCENT }}>{fmtDate(e.date)}</span>
               <button
                 onClick={() => deleteEntry(i)}
-                className="text-stone-300 hover:text-status-dnf transition-colors opacity-0 group-hover:opacity-100"
+                className="text-stone-300 hover:text-status-dnf transition-colors opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100"
                 aria-label="Delete entry"
               >
                 <Trash2 size={15} />
@@ -299,7 +299,7 @@ function QuotesView({ book, onUpdate }) {
                 </div>
                 <button
                   onClick={() => removeQuote(i)}
-                  className="shrink-0 text-stone-300 hover:text-status-dnf transition-colors opacity-0 group-hover:opacity-100"
+                  className="shrink-0 text-stone-300 hover:text-status-dnf transition-colors opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100"
                   aria-label="Delete highlight"
                 >
                   <Trash2 size={15} />

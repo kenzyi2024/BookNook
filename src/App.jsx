@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 
 import Navbar from './components/layout/Navbar';
-import AuthPage from './components/auth/AuthPage';
+import Welcome from './components/account/Welcome';
 import LibraryView from './components/library/LibraryView';
 import AmbientPlayer from './components/ambient/AmbientPlayer';
 import DustMotes from './components/ambient/DustMotes';
 import BookLoader from './components/ui/BookLoader';
+import AiPermission from './components/ui/AiPermission';
+import BackupReminder from './components/ui/BackupReminder';
 import { dueReflections, currentPrompt } from './lib/reflections';
 import { Feather, X } from 'lucide-react';
 
@@ -18,31 +20,33 @@ const ReflectionsPanel = lazy(() => import('./components/reflections/Reflections
 const BookDetailView = lazy(() => import('./components/book/BookDetailView'));
 const AddBookModal = lazy(() => import('./components/book/AddBookModal'));
 import { useApi } from './hooks/useApi';
-import { useAuth } from './context/AuthContext';
+import { useProfile } from './context/ProfileContext';
 import { useTheme } from './context/ThemeContext';
 import { useToast } from './components/ui/ToastProvider';
 import { buildMockBooks, buildMockGadgets, DEMO_TAG, isDemoBook } from './lib/mockLibrary';
 import { setGadgetPos } from './lib/gadgetPos';
-import { localBooks } from './lib/localBooks';
+import { library, onOtherTabChange } from './lib/library';
+import { parseLibrary } from './lib/libraryFile';
 
 export default function App() {
-  const { isAuthenticated, loading, user, logout, guest, converting, startAccountSave, cancelAccountSave, updateProfile } = useAuth();
+  const { profile: user, status, updateProfile, reload: reloadProfile } = useProfile();
   const { setTheme, hideReflections, setHideReflections } = useTheme();
   const api = useApi();
   const toast = useToast();
 
-  // Apply the signed-in user's saved theme.
+  // Apply the reader's saved theme.
   useEffect(() => {
     if (user?.theme) setTheme(user.theme);
   }, [user?.theme, setTheme]);
 
   const [books, setBooks] = useState([]);
+  const [booksLoaded, setBooksLoaded] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
   const [activeTab, setActiveTab] = useState('library');
   // The open book is looked up from `books` by id, so it always reflects the
   // latest saved/optimistic state (and closes itself if the book disappears).
   const [selectedId, setSelectedId] = useState(null);
   const selectedBook = useMemo(() => books.find((b) => b._id === selectedId) || null, [books, selectedId]);
-  const openBook = useCallback((book) => setSelectedId(book?._id ?? null), []);
   const [showAddModal, setShowAddModal] = useState(false);
   const [sampleBusy, setSampleBusy] = useState(false);
   const sampleLoaded = books.some(isDemoBook);
@@ -56,29 +60,43 @@ export default function App() {
     if (prompt) setReflectItems([{ book, prompt }]);
   };
 
-  // Load the signed-in user's library (scoped server-side by their user id).
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    let active = true;
-    (async () => {
-      try {
-        const data = await api.getBooks();
-        if (active) setBooks(data);
-      } catch (err) {
-        console.error('Error loading library:', err);
-        if (active) toast.error('Could not load your library. Is the backend running?');
-      }
-    })();
-    return () => {
-      active = false;
-      setBooks([]);
-    };
-  }, [isAuthenticated, api, toast]);
+  const reloadBooks = useCallback(async () => {
+    try {
+      setBooks(await api.getBooks());
+      setBooksLoaded(true);
+    } catch (err) {
+      console.error('Error loading library:', err);
+      toast.error('Your library couldn’t be opened. Try reloading BookNook.', 10000);
+    }
+  }, [api, toast]);
 
-  const goTo = useCallback((tab) => {
-    setActiveTab(tab);
-    setSelectedId(null);
+  useEffect(() => {
+    if (status !== 'ready') return undefined;
+    reloadBooks(); // eslint-disable-line react-hooks/set-state-in-effect -- state is set after the read
+    return onOtherTabChange(() => { reloadBooks(); reloadProfile(); });
+  }, [status, reloadBooks, reloadProfile]);
+
+  // Tabs and open books are browser history entries, so the phone's back
+  // button or swipe returns to the previous screen instead of leaving the app.
+  useEffect(() => {
+    window.history.replaceState({ tab: 'library', book: null }, '');
+    const onPop = (e) => {
+      setActiveTab(e.state?.tab || 'library');
+      setSelectedId(e.state?.book || null);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  const show = useCallback((tab, book) => {
+    window.history.pushState({ tab, book }, '');
+    setActiveTab(tab);
+    setSelectedId(book);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+  const goTo = useCallback((tab) => show(tab, null), [show]);
+  const openBook = useCallback((book) => book && show(activeTab, book._id), [show, activeTab]);
+  const closeBook = () => window.history.back();
 
   const handleAddBook = async (newBook) => {
     try {
@@ -124,20 +142,32 @@ export default function App() {
     try {
       await api.deleteBook(id);
       setBooks((prev) => prev.filter((b) => b._id !== id));
-      setSelectedId(null);
+      closeBook();
       toast.success('Book deleted.');
     } catch (err) {
       toast.error(err.message || 'Failed to delete the book.');
     }
   };
 
-  const reloadBooks = useCallback(async () => {
+  const handleImport = async (text) => {
+    const { books: incoming, profile } = parseLibrary(text);
+    const result = await library.importBooks(incoming);
+    if (!user.started) await updateProfile({ ...profile, started: true });
+    await reloadBooks();
+    return result;
+  };
+  const undoImport = async () => {
+    await library.undoImport();
+    await reloadBooks();
+  };
+  const eraseAll = async () => {
     try {
-      setBooks(await api.getBooks());
-    } catch {
-      /* ignore */
+      await library.eraseAll();
+      window.location.replace('/');
+    } catch (err) {
+      toast.error(err.message || 'Could not erase the library.');
     }
-  }, [api]);
+  };
 
   const loadSample = async () => {
     setSampleBusy(true);
@@ -170,8 +200,7 @@ export default function App() {
       } catch {
         /* ignore */
       }
-      if (guest) setBooks(localBooks.all());
-      else await reloadBooks();
+      await reloadBooks();
       if (added) toast.success(`Sample library loaded${skipped ? ` (${skipped} you already had were skipped)` : ''}.`);
       else toast.error('Those sample books are already in your library.');
     } finally {
@@ -196,8 +225,7 @@ export default function App() {
       } catch {
         /* ignore */
       }
-      if (guest) setBooks(localBooks.all());
-      else await reloadBooks();
+      await reloadBooks();
       toast.success('Sample data removed.');
     } finally {
       setSampleBusy(false);
@@ -206,28 +234,21 @@ export default function App() {
 
   const toggleSample = () => (sampleLoaded ? removeSample() : loadSample());
 
-  const clearLibrary = () => {
-    localBooks.clear();
-    setBooks([]);
-    toast.success('Library cleared.');
-  };
-
-  // --- Gate on auth ---
-  if (loading) {
+  if (status === 'blocked') {
     return (
-      <div className="min-h-screen bg-paper flex flex-col items-center justify-center text-stone-500">
-        <div className="w-12 h-12 border-4 border-brand-200 border-t-brand-500 rounded-full animate-spin mb-4" />
-        <p className="font-semibold text-lg">Loading...</p>
+      <div className="min-h-screen bg-paper flex items-center justify-center p-6">
+        <div role="alert" className="max-w-md text-center">
+          <h1 className="font-display font-bold text-2xl text-ink mb-2">BookNook can’t save on this device</h1>
+          <p className="text-stone-600">
+            Your browser is blocking storage, which often happens in a private window. Open BookNook in a normal window to see your library.
+          </p>
+        </div>
       </div>
     );
   }
-
-  if (converting) {
-    return <AuthPage onCancel={cancelAccountSave} />;
-  }
-
-  if (!isAuthenticated) {
-    return <AuthPage />;
+  if (status === 'ready' && !user.started) return <Welcome onImport={handleImport} />;
+  if (status === 'loading' || !booksLoaded) {
+    return <div className="min-h-screen bg-paper flex items-center justify-center"><BookLoader /></div>;
   }
 
   return (
@@ -239,22 +260,19 @@ export default function App() {
         onTab={goTo}
         onAdd={() => setShowAddModal(true)}
         user={user}
-        onLogout={logout}
+        showAccount={showAccount}
+        onShowAccount={setShowAccount}
+        onUndoImport={undoImport}
+        onErase={eraseAll}
+        books={books}
+        onImport={handleImport}
         onToggleSample={toggleSample}
         sampleLoaded={sampleLoaded}
         sampleBusy={sampleBusy}
       />
 
-      {guest && (
-        <div className="bg-brand-50 border-b border-brand-100 text-sm text-brand-800 px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-          <span>You’re browsing as a guest — your library is saved on this device.</span>
-          <button onClick={startAccountSave} className="font-semibold text-brand-700 hover:underline">
-            Create a free account to save it
-          </button>
-        </div>
-      )}
-
-      <main className="max-w-6xl mx-auto p-4 sm:p-6 pb-24">
+      <main className="max-w-6xl mx-auto p-4 sm:p-6 pb-32 sm:pb-24">
+        {!selectedBook && activeTab === 'library' && <BackupReminder books={books} onOpen={() => setShowAccount(true)} />}
         {!selectedBook && !hideReflections && dueList.length > 0 && (
           <div className="w-full mb-6 flex items-center gap-4 rounded-3xl border border-brand-100 bg-gradient-to-r from-brand-50 to-surface p-4 sm:p-5 shadow-sm">
             <button onClick={openReflect} className="flex items-center gap-4 text-left flex-1 min-w-0">
@@ -287,7 +305,7 @@ export default function App() {
               book={selectedBook}
               books={books}
               onUpdate={(updates) => handleUpdateBook(selectedBook._id, updates)}
-              onBack={() => setSelectedId(null)}
+              onBack={closeBook}
               onDelete={handleDeleteBook}
               onReflect={() => openReflectForBook(selectedBook)}
               onOpenBook={openBook}
@@ -299,7 +317,6 @@ export default function App() {
               onAddBook={handleAddBook}
               onToggleSample={toggleSample}
               sampleLoaded={sampleLoaded}
-              onClearLibrary={guest ? clearLibrary : undefined}
               onUpdateBook={handleUpdateBook}
             />
           ) : activeTab === 'discover' ? (
@@ -312,6 +329,7 @@ export default function App() {
         </Suspense>
       </main>
 
+      <AiPermission />
       <Suspense fallback={null}>
         {showAddModal && <AddBookModal onClose={() => setShowAddModal(false)} onAdd={handleAddBook} />}
 

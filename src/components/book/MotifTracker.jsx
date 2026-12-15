@@ -217,7 +217,7 @@ function MotifCard({ motif, onAddSighting, onRemoveSighting, onRemove }) {
                 <span className="text-stone-600">{s.note}</span>
                 <span className="text-xs text-stone-400 ml-1.5">· {fmtDate(s.date)}</span>
               </span>
-              <button onClick={() => onRemoveSighting(motif.id, s.id)} aria-label="Remove sighting" className="shrink-0 text-stone-300 hover:text-status-dnf opacity-0 group-hover:opacity-100">
+              <button onClick={() => onRemoveSighting(motif.id, s.id)} aria-label="Remove sighting" className="shrink-0 text-stone-300 hover:text-status-dnf opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100">
                 <Trash2 size={13} />
               </button>
             </div>

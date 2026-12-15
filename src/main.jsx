@@ -1,10 +1,12 @@
 /* eslint-disable react-refresh/only-export-components -- entry file, not HMR-refreshed */
 import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/inter/index.css';
 import './index.css';
 import App from './App.jsx';
-import ConsentBanner from './components/ui/ConsentBanner';
-import { AuthProvider } from './context/AuthContext';
+import { ProfileProvider } from './context/ProfileContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { initAnalytics } from './lib/analytics';
@@ -23,7 +25,7 @@ const NotFound = lazy(() => import('./components/legal/NotFound'));
  */
 function pickRoute() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (path === '/') return (<><App /><ConsentBanner /></>);
+  if (path === '/') return <ProfileProvider><App /></ProfileProvider>;
   const page =
     path === '/privacy' ? <PrivacyPolicy /> : path === '/terms' ? <TermsOfService /> : <NotFound />;
   return <Suspense fallback={<div className="min-h-screen bg-paper" />}>{page}</Suspense>;
@@ -31,12 +33,15 @@ function pickRoute() {
 
 initAnalytics();
 
+// Lets BookNook open without a connection (see vite.config.js).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>
-      <AuthProvider>
-        <ToastProvider>{pickRoute()}</ToastProvider>
-      </AuthProvider>
+      <ToastProvider>{pickRoute()}</ToastProvider>
     </ThemeProvider>
   </StrictMode>
 );

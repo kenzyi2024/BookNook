@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Sparkles, Search, Plus, Check, Compass, Loader2, X, ChevronDown, RefreshCw } from 'lucide-react';
 import { useApi } from '../../hooks/useApi';
-import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../ui/ToastProvider';
 import { resolveCover } from '../../lib/covers';
 import { randomSpine } from '../../lib/status';
@@ -34,16 +33,8 @@ const MOODS = [
 const randomMood = () => MOODS[Math.floor(Math.random() * MOODS.length)];
 
 // Persist the last Discover session across tab switches (survives remount).
-// Keyed by user, so signing in as someone else never shows the previous
-// reader's searches or results.
-const caches = new Map();
-const cacheFor = (userId = 'anon') => {
-  if (!caches.has(userId)) {
-    caches.set(userId, { query: '', lastQuery: '', length: 'any', genre: 'any', results: [], seen: [], added: [] });
-  }
-  return caches.get(userId);
-};
-const saveCache = (userId, patch) => Object.assign(cacheFor(userId), patch);
+const cache = { query: '', lastQuery: '', length: 'any', genre: 'any', results: [], seen: [], added: [] };
+const saveCache = (patch) => Object.assign(cache, patch);
 
 // How many cards make up the first screenful — their covers load eagerly.
 const ABOVE_FOLD = 6;
@@ -96,7 +87,7 @@ function DiscoverCard({ s, inLibrary, added, onAdd, onHide, eager }) {
           onClick={onHide}
           aria-label={`Not interested in ${s.title}`}
           title="Not interested"
-          className="absolute top-1.5 right-1.5 p-1.5 rounded-full text-stone-300 hover:text-status-dnf hover:bg-stone-100 transition-colors opacity-0 group-hover/card:opacity-100 focus:opacity-100"
+          className="absolute top-1.5 right-1.5 p-1.5 rounded-full text-stone-300 hover:text-status-dnf hover:bg-stone-100 transition-colors opacity-0 group-hover/card:opacity-100 pointer-coarse:opacity-100 focus:opacity-100"
         >
           <X size={15} />
         </button>
@@ -157,15 +148,11 @@ function DiscoverCard({ s, inLibrary, added, onAdd, onHide, eager }) {
 
 /**
  * Discover: describe a mood or vibe and get AI-curated book ideas to explore and
- * add — separate from your owned library. AI is a signed-in feature, so guests
- * see a gentle prompt to create an account.
+ * add — separate from your owned library. Uses the AI, so it needs a connection.
  */
 export default function DiscoverView({ books, onAdd }) {
   const api = useApi();
-  const { guest, user } = useAuth();
   const toast = useToast();
-  const uid = user?._id;
-  const cache = cacheFor(uid);
   const [query, setQuery] = useState(cache.query);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -180,12 +167,12 @@ export default function DiscoverView({ books, onAdd }) {
   const requestId = useRef(0);
 
   // Mirror to the module cache so leaving/returning to the tab restores state.
-  useEffect(() => { saveCache(uid, { query }); }, [uid, query]);
-  useEffect(() => { saveCache(uid, { lastQuery }); }, [uid, lastQuery]);
-  useEffect(() => { saveCache(uid, { length }); }, [uid, length]);
-  useEffect(() => { saveCache(uid, { genre }); }, [uid, genre]);
-  useEffect(() => { saveCache(uid, { results }); }, [uid, results]);
-  useEffect(() => { saveCache(uid, { added: [...added] }); }, [uid, added]);
+  useEffect(() => { saveCache({ query }); }, [query]);
+  useEffect(() => { saveCache({ lastQuery }); }, [lastQuery]);
+  useEffect(() => { saveCache({ length }); }, [length]);
+  useEffect(() => { saveCache({ genre }); }, [genre]);
+  useEffect(() => { saveCache({ results }); }, [results]);
+  useEffect(() => { saveCache({ added: [...added] }); }, [added]);
 
   // Anything already on the shelf (any status) is hidden — except cards the
   // reader added from this page, which stay to confirm the add.
@@ -213,7 +200,7 @@ export default function DiscoverView({ books, onAdd }) {
       setLoading(true);
       setResults([]);
       seen.current = [];
-      saveCache(uid, { seen: seen.current });
+      saveCache({ seen: seen.current });
     }
     setQuery(q);
     setLastQuery(q);
@@ -271,18 +258,6 @@ export default function DiscoverView({ books, onAdd }) {
     return ok;
   };
   const surprise = () => search(randomMood());
-
-  if (guest) {
-    return (
-      <div className="max-w-xl mx-auto mt-16 text-center animate-in fade-in">
-        <Compass size={40} className="text-brand-500 mx-auto mb-4" />
-        <h2 className="font-display font-bold text-2xl text-ink mb-2">Discover your next read</h2>
-        <p className="text-stone-500">
-          AI-curated recommendations are part of a free account. Create one to explore books by mood and add them to your shelf.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className="mt-2 mb-20 animate-in fade-in duration-500">

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Sparkles, Pencil, Loader2, ChevronDown } from 'lucide-react';
 import { useApi } from '../../hooks/useApi';
-import { useAuth } from '../../context/AuthContext';
 import { renderMarkdown } from '../../lib/markdown';
 import { isLongSummary } from '../../lib/summary';
 import Button from '../ui/Button';
@@ -18,7 +17,6 @@ const UNKNOWN = 'UNKNOWN';
  */
 export default function BookSummary({ book, onUpdate }) {
   const api = useApi();
-  const { guest } = useAuth();
   const summary = (book.summary || '').trim();
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -121,14 +119,11 @@ export default function BookSummary({ book, onUpdate }) {
       ) : (
         <div className="mt-2 rounded-2xl border border-dashed border-stone-200 p-4">
           <p className="text-sm text-stone-500">No summary yet.</p>
-          {guest && <p className="text-xs text-stone-500 mt-1">Create a free account to generate one with AI — or write your own.</p>}
           <div className="flex flex-wrap gap-2 mt-3">
-            {!guest && (
-              <Button size="sm" variant="soft" onClick={generate} disabled={generating}>
-                {generating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                {generating ? 'Writing a summary…' : 'Generate summary'}
-              </Button>
-            )}
+            <Button size="sm" variant="soft" onClick={generate} disabled={generating}>
+              {generating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+              {generating ? 'Writing a summary…' : 'Generate summary'}
+            </Button>
             <Button size="sm" variant="ghost" onClick={startEdit} disabled={generating}>
               <Pencil size={14} /> Write one
             </Button>

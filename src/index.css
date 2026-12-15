@@ -1,6 +1,4 @@
-/* Fonts: Fraunces for expressive display serif, Inter for clean body text */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap');
-
+/* Fonts (Fraunces for display, Inter for text) ship with the app; see main.jsx. */
 @import "tailwindcss";
 
 /*
@@ -9,8 +7,8 @@
   of the arbitrary [#C05D22] values scattered through the old markup.
 */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces', 'Noto Serif', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', 'Noto Serif', ui-serif, Georgia, serif;
 
   /* Surfaces */
   --color-paper: #FBF7EF;   /* app background */

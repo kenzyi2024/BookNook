@@ -1,0 +1,102 @@
+/**
+ * BookNook's only server code: passes a prompt to the AI provider so the secret
+ * key never reaches anyone's browser. It stores nothing and never logs what
+ * readers send.
+ *
+ * Runs as a Vercel function in production and inside `npm run dev` locally.
+ * Settings (Vercel → Settings → Environment Variables, or .env locally):
+ *   AI_API_KEY   required
+ *   AI_BASE_URL  any OpenAI-compatible provider (default: Groq)
+ *   AI_MODEL     default: openai/gpt-oss-120b
+ *
+ * There are no accounts, so the checks below slow abuse down but can't fully
+ * stop it. Keep a spending limit on the AI key itself.
+ */
+export const config = { maxDuration: 60 };
+
+const MAX_PROMPT = 30000;
+const PER_MINUTE = 15;
+const SYSTEM =
+  'You are the reading companion inside BookNook, a cozy private reading journal. Only help with books, reading and ' +
+  'the reader’s own notes; briefly decline anything else. Follow the requested output format exactly. Avoid spoilers ' +
+  'unless asked. Never judge or comment on the reader’s taste, identity or background.';
+
+const recent = new Map(); // ip -> request times (per running copy of this function)
+function tooMany(ip, now = Date.now()) {
+  if (recent.size > 5000) recent.clear();
+  const times = (recent.get(ip) || []).filter((t) => now - t < 60000);
+  times.push(now);
+  recent.set(ip, times);
+  return times.length > PER_MINUTE;
+}
+
+/** Only BookNook's own pages may call this from a browser. */
+function fromOurPage({ headers }) {
+  try {
+    return new URL(headers.origin).host === (headers['x-forwarded-host'] || headers.host);
+  } catch {
+    return false;
+  }
+}
+
+async function readBody(req) {
+  if (req.body !== undefined) return typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+  let raw = '';
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > MAX_PROMPT * 4) return {};
+  }
+  return JSON.parse(raw);
+}
+
+export default async function handler(req, res, env = process.env) {
+  const send = (status, body) => {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify(body));
+  };
+
+  if (req.method !== 'POST') return send(405, { message: 'Not allowed.' });
+  if (!fromOurPage(req)) return send(403, { message: 'Not allowed.' });
+  const ip = req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
+  if (tooMany(ip)) return send(429, { message: 'That’s a lot of questions at once. Give it a minute and try again.' });
+
+  let prompt;
+  try {
+    prompt = (await readBody(req))?.prompt;
+  } catch {
+    /* handled below */
+  }
+  if (typeof prompt !== 'string' || !prompt.trim()) return send(400, { message: 'A prompt is required.' });
+  if (prompt.length > MAX_PROMPT) return send(413, { message: 'That’s too much text for the AI to read at once.' });
+  if (!env.AI_API_KEY) return send(503, { message: 'AI features aren’t set up yet.' });
+
+  try {
+    const response = await fetch(`${env.AI_BASE_URL || 'https://api.groq.com/openai/v1'}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.AI_API_KEY}` },
+      body: JSON.stringify({
+        model: env.AI_MODEL || 'openai/gpt-oss-120b',
+        messages: [
+          { role: 'system', content: SYSTEM },
+          { role: 'user', content: prompt },
+        ],
+        temperature: 0.8,
+        max_completion_tokens: 4096,
+      }),
+      signal: AbortSignal.timeout(50000),
+    });
+    if (!response.ok) {
+      console.error('AI provider answered', response.status);
+      return send(response.status === 429 ? 429 : 502, {
+        message: response.status === 429 ? 'The AI is busy right now. Try again in a little while.' : 'The AI couldn’t answer. Try again shortly.',
+      });
+    }
+    const text = (await response.json()).choices?.[0]?.message?.content?.trim();
+    return text ? send(200, { text }) : send(502, { message: 'The AI didn’t answer. Try again.' });
+  } catch (err) {
+    console.error('AI request failed:', err.name);
+    return send(502, { message: 'The AI couldn’t be reached. Try again shortly.' });
+  }
+}

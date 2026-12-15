@@ -50,7 +50,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 w-[min(92vw,22rem)]">
+      <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 mb-[env(safe-area-inset-bottom)] z-[100] flex flex-col gap-3 w-[min(92vw,22rem)]">
         {toasts.map((t) => (
           <div
             key={t.id}

@@ -2,7 +2,7 @@ import LegalLayout from './LegalLayout';
 
 // TODO: set the address you want people to reach you at.
 const CONTACT_EMAIL = 'hello@booknook.app';
-const LAST_UPDATED = 'September 8, 2026';
+const LAST_UPDATED = 'December 15, 2026';
 
 const H = ({ children }) => (
   <h2 className="font-display font-bold text-xl text-ink mt-8 mb-2">{children}</h2>
@@ -13,7 +13,7 @@ export default function TermsOfService() {
   return (
     <LegalLayout title="Terms &amp; Conditions" subtitle={`Last updated ${LAST_UPDATED}`}>
       <P>
-        Welcome to BookNook. By creating an account or using the app, you agree to these terms.
+        Welcome to BookNook. By using the app, you agree to these terms.
         Please read them &mdash; they&rsquo;re meant to be plain and fair.
       </P>
 
@@ -24,24 +24,23 @@ export default function TermsOfService() {
         over time.
       </P>
 
-      <H>Your account</H>
+      <H>Your library and backups</H>
       <P>
-        You are responsible for keeping your login credentials secure and for activity that happens
-        under your account. Provide accurate information when you sign up, and let us know if you
-        suspect unauthorized use.
+        BookNook has no accounts. Your library is kept only on your device, so looking after it,
+        including saving backups, is up to you. We can&rsquo;t recover a library that was erased or
+        lost with a device.
       </P>
 
       <H>Acceptable use</H>
       <P>
         Please use BookNook lawfully. Do not attempt to break, overload, or reverse-engineer the
-        service, access other users&rsquo; data, upload malicious content, or use the app to
-        infringe anyone&rsquo;s rights. We may suspend accounts that abuse the service.
+        service, misuse its AI features, or use the app to infringe anyone&rsquo;s rights. We may
+        limit access for anyone who abuses the service.
       </P>
 
       <H>Your content</H>
       <P>
-        The notes, quotes, ratings, and other content you add remain yours. You grant us only the
-        permission needed to store and display that content back to you as part of running the app.
+        The notes, quotes, ratings, and other content you add remain yours and stay on your device.
         You are responsible for the content you add, including respecting the copyright of any
         material you quote.
       </P>
@@ -68,8 +67,8 @@ export default function TermsOfService() {
 
       <H>Termination</H>
       <P>
-        You may stop using BookNook and request account deletion at any time. We may suspend or
-        terminate access if these terms are violated.
+        You may stop using BookNook and erase your library at any time. We may limit access to the
+        service if these terms are violated.
       </P>
 
       <H>Changes</H>

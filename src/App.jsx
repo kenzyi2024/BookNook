@@ -17,7 +17,7 @@ const CompanionView = lazy(() => import('./components/companion/CompanionView'))
 const CommonplaceBook = lazy(() => import('./components/quotes/CommonplaceBook'));
 const ReflectionsPanel = lazy(() => import('./components/reflections/ReflectionsPanel'));
 const BookDetailView = lazy(() => import('./components/book/BookDetailView'));
-const AddBookModal = lazy(() => import('./components/book/AddBookModal'));
+const AddBook = lazy(() => import('./components/add/AddBook'));
 import { useApi } from './hooks/useApi';
 import { useProfile } from './context/ProfileContext';
 import { useTheme } from './context/ThemeContext';
@@ -47,7 +47,7 @@ export default function App() {
   // latest saved/optimistic state (and closes itself if the book disappears).
   const [selectedId, setSelectedId] = useState(null);
   const selectedBook = useMemo(() => books.find((b) => b._id === selectedId) || null, [books, selectedId]);
-  const [showAddModal, setShowAddModal] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [sampleBusy, setSampleBusy] = useState(false);
   const sampleLoaded = books.some(isDemoBook);
 
@@ -76,13 +76,15 @@ export default function App() {
     return onOtherTabChange(() => { reloadBooks(); reloadProfile(); });
   }, [status, reloadBooks, reloadProfile]);
 
-  // Tabs and open books are browser history entries, so the phone's back
-  // button or swipe returns to the previous screen instead of leaving the app.
+  // Tabs, open books and the Add Book window are browser history entries, so the
+  // phone's back button or swipe returns to the previous screen instead of
+  // leaving the app.
   useEffect(() => {
     window.history.replaceState({ tab: 'home', book: null }, '');
     const onPop = (e) => {
       setActiveTab(e.state?.tab || 'home');
       setSelectedId(e.state?.book || null);
+      setAdding(Boolean(e.state?.add));
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -96,6 +98,17 @@ export default function App() {
   }, []);
   const goTo = useCallback((tab) => { setOpening(null); show(tab, null); }, [show]);
   const openBook = useCallback((book) => book && show(activeTab, book._id), [show, activeTab]);
+  const openAdd = () => {
+    window.history.pushState({ ...window.history.state, add: 'find' }, '');
+    setAdding(true);
+  };
+  // Going to a book from the Add Book window replaces the window in history.
+  const openFromAdd = (book) => {
+    window.history.replaceState({ tab: activeTab, book: book._id }, '');
+    setAdding(false);
+    setSelectedId(book._id);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
   // Start a companion chat from elsewhere: about a book, with a question, or to find one.
   const ask = (book, mode = 'talk', question = '') => {
     setOpening((prev) => ({ book, mode, question, id: (prev?.id || 0) + 1 }));
@@ -107,12 +120,13 @@ export default function App() {
   }, [api]);
   const closeBook = () => window.history.back();
 
-  const handleAddBook = async (newBook) => {
+  /** Returns the saved book, or false if it wasn't saved (the reader has been told why). */
+  const handleAddBook = async (newBook, { quiet = false } = {}) => {
     try {
       const saved = await api.createBook(newBook);
       setBooks((prev) => [saved, ...prev]);
-      toast.success(`"${saved.title}" was added to your library!`);
-      return true;
+      if (!quiet) toast.success(`“${saved.title}” is on your shelf.`);
+      return saved;
     } catch (err) {
       toast.error(err.message || 'Failed to add book.');
       return false;
@@ -266,7 +280,7 @@ export default function App() {
       <Navbar
         activeTab={activeTab}
         onTab={goTo}
-        onAdd={() => setShowAddModal(true)}
+        onAdd={openAdd}
         user={user}
         showAccount={showAccount}
         onShowAccount={setShowAccount}
@@ -304,7 +318,7 @@ export default function App() {
               onOpen={openBook}
               onUpdateBook={handleUpdateBook}
               onPersistCover={persistCover}
-              onAdd={() => setShowAddModal(true)}
+              onAdd={openAdd}
               onLoadSample={toggleSample}
               onTab={goTo}
               onAsk={ask}
@@ -331,7 +345,7 @@ export default function App() {
 
       <AiPermission />
       <Suspense fallback={null}>
-        {showAddModal && <AddBookModal onClose={() => setShowAddModal(false)} onAdd={handleAddBook} />}
+        {adding && <AddBook books={books} onAdd={handleAddBook} onOpenBook={openFromAdd} />}
 
         {reflectItems && reflectItems.length > 0 && (
           <ReflectionsPanel

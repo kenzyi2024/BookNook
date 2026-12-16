@@ -66,6 +66,7 @@ export default function Navbar({ activeTab, onTab, onAdd, user, showAccount, onS
           <AmbientPlayer />
           <button
             onClick={onAdd}
+            aria-label="Add a book"
             className="bg-brand-500 hover:bg-brand-600 text-white p-2.5 md:px-5 md:py-2.5 rounded-full flex items-center gap-2 transition-all shadow-md hover:shadow-lg font-semibold"
           >
             <Plus size={18} strokeWidth={2.5} />

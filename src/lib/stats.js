@@ -92,6 +92,7 @@ export function readingStats(books, year, now = new Date()) {
   );
   return {
     finished,
+    undated: finished.filter((b) => !finishedOn(b)).length,
     pages: finished.reduce((s, b) => s + (b.totalPages || 0), 0),
     hours: Math.round(minutes / 60),
     averageRating: rated.length ? rated.reduce((s, b) => s + b.rating, 0) / rated.length : null,

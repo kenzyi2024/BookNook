@@ -50,8 +50,8 @@ export function readingDate(value) {
   return new Date(y, m - 1, d, 12);
 }
 
-/** When a finished book was finished, for stats — falls back to its last update. */
-export const finishedOn = (book) => readingDate(book?.finishedAt) || (book?.updatedAt ? new Date(book.updatedAt) : null);
+/** When a finished book was finished, or null if the reader didn't say. Never guessed. */
+export const finishedOn = (book) => readingDate(book?.finishedAt);
 
 /** "Mar 9, 2026" for a reading date. */
 export function formatReadingDate(value, opts = { month: 'short', day: 'numeric', year: 'numeric' }) {

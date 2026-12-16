@@ -58,9 +58,9 @@ describe('date keys', () => {
     expect(todayKey(new Date('2026-10-12T03:00:00Z'))).toBe('2026-10-11');
   });
 
-  it('finishedOn falls back to updatedAt for undated finished books', () => {
+  it('finishedOn never guesses a date for undated finished books', () => {
     expect(finishedOn({ finishedAt: '2026-05-04' }).getDate()).toBe(4);
-    expect(finishedOn({ updatedAt: '2026-05-04T12:00:00Z' })).toBeInstanceOf(Date);
+    expect(finishedOn({ updatedAt: '2026-05-04T12:00:00Z' })).toBe(null);
     expect(finishedOn({})).toBe(null);
   });
 });

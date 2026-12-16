@@ -66,6 +66,11 @@ export default function MetricsView({ books, onOpen }) {
         {n > 0 && (
           <Section title={year === 'all' ? 'Books finished each year' : 'Books finished each month'}>
             <Columns key={year} data={s.timeline} onOpen={onOpen} />
+            {s.undated > 0 && (
+              <p className="mt-3 text-sm text-stone-600">
+                {s.undated === 1 ? 'One more book has' : `${s.undated} more books have`} no finish date, so {s.undated === 1 ? 'it isn’t' : 'they aren’t'} in this chart.
+              </p>
+            )}
           </Section>
         )}
         {n > 0 && (

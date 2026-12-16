@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import BookButton from '../ui/BookButton';
+import { useShelfFit } from '../../hooks/useShelfFit';
 import { GadgetArt } from '../../lib/gadgetArt';
 import { frameClass } from '../../lib/gadgets';
 
@@ -9,18 +9,7 @@ import { frameClass } from '../../lib/gadgets';
  * moved in the spines view).
  */
 export default function CoverShelf({ books, decor = [], onSelect, onPersistCover }) {
-  const ref = useRef(null);
-  const [perRow, setPerRow] = useState(3);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const fit = () => setPerRow(Math.max(3, Math.floor(el.clientWidth / (el.clientWidth < 560 ? 108 : 132))));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const [ref, perRow] = useShelfFit();
 
   const items = [];
   for (let i = 0; i <= books.length; i++) {

@@ -24,7 +24,7 @@ const IGNORED_AUTHOR_TOKENS = new Set(['unknown', 'author', 'jr', 'sr', 'ii', 'i
 function fold(s) {
   return String(s || '')
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '') // strip diacritics
+    .replace(/[\u0300-\u036f\u064b-\u065f]/g, '') // strip accents and Arabic vowel marks
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/['’`]/g, ''); // "sorcerer's" → "sorcerers"
@@ -34,7 +34,7 @@ function fold(s) {
 export function normalizeTitle(title) {
   return fold(title)
     .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ') // "(Kingkiller Chronicle #1)"
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim()
     .replace(ARTICLE_RE, '');
 }
@@ -49,7 +49,7 @@ export function coreTitle(title) {
 export function authorTokens(author) {
   return new Set(
     fold(author)
-      .split(/[^a-z]+/)
+      .split(/[^\p{L}\p{M}]+/u)
       .filter((t) => t.length > 1 && !IGNORED_AUTHOR_TOKENS.has(t))
   );
 }
@@ -60,6 +60,15 @@ export function authorsCompatible(a, b) {
   if (!ta.size || !tb.size) return true; // unknown author — decide on title alone
   for (const t of ta) if (tb.has(t)) return true;
   return false;
+}
+
+/**
+ * Same title in full, by a compatible author. Stricter than isSameBook: volumes
+ * that share a series name ("The Lord of the Rings: The Two Towers" and "…: The
+ * Return of the King") stay different. This decides what can be added twice.
+ */
+export function isSameTitle(a, b) {
+  return normalizeTitle(a.title) === normalizeTitle(b.title) && authorsCompatible(a.author, b.author);
 }
 
 /** Same work, per the identity rules above. */

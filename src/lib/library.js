@@ -6,7 +6,7 @@
  * instead of losing a change silently.
  */
 import { newId } from './bookShape';
-import { normalizeTitle, authorsCompatible } from './recommendations';
+import { isSameTitle } from './recommendations';
 import { mergeLibraries } from './libraryFile';
 
 const DB_NAME = 'booknook-library';
@@ -86,8 +86,7 @@ export const library = {
       const title = String(input.title || '').trim();
       const author = String(input.author || '').trim();
       if (!title || !author) throw new Error('A book needs a title and an author.');
-      const key = normalizeTitle(title);
-      const twin = (await ask(books.getAll())).some((b) => normalizeTitle(b.title) === key && authorsCompatible(b.author, author));
+      const twin = (await ask(books.getAll())).some((b) => isSameTitle(b, { title, author }));
       if (twin) throw Object.assign(new Error('You already have this book in your library.'), { code: 'duplicate' });
       const now = new Date().toISOString();
       const book = {

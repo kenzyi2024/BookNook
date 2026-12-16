@@ -4,6 +4,7 @@ import { useApi } from '../../hooks/useApi';
 import { renderMarkdown } from '../../lib/markdown';
 import { isLongSummary } from '../../lib/summary';
 import Button from '../ui/Button';
+import Section from '../ui/Section';
 
 const UNKNOWN = 'UNKNOWN';
 
@@ -65,23 +66,12 @@ export default function BookSummary({ book, onUpdate }) {
   const bodyId = `summary-${book._id}`;
 
   return (
-    <section className="mt-5" aria-labelledby={`${bodyId}-label`}>
-      <div className="flex items-center gap-3">
-        <h2 id={`${bodyId}-label`} className="text-sm font-semibold text-stone-500 uppercase tracking-wider">
-          Summary
-        </h2>
-        {summary && !editing && (
-          <button
-            onClick={startEdit}
-            className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-stone-500 hover:text-brand-600"
-          >
-            <Pencil size={12} /> Edit
-          </button>
-        )}
-      </div>
-
+    <Section
+      title="Summary"
+      action={summary && !editing ? <Button variant="ghost" size="sm" onClick={startEdit}><Pencil size={13} /> Edit</Button> : null}
+    >
       {editing ? (
-        <div className="mt-2">
+        <div>
           <label htmlFor={`${bodyId}-edit`} className="sr-only">Summary</label>
           <textarea
             id={`${bodyId}-edit`}
@@ -90,7 +80,7 @@ export default function BookSummary({ book, onUpdate }) {
             rows={6}
             maxLength={20000}
             placeholder="What's this book about? (Keep it spoiler-free.)"
-            className="w-full bg-surface border border-stone-200 rounded-xl p-3 text-sm text-ink leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-400"
+            className="w-full bg-surface border border-stone-300 rounded-xl p-3 text-ink leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-400"
           />
           <div className="flex gap-2 mt-2">
             <Button size="sm" onClick={saveEdit}>Save summary</Button>
@@ -98,10 +88,10 @@ export default function BookSummary({ book, onUpdate }) {
           </div>
         </div>
       ) : summary ? (
-        <div className="mt-2">
+        <div>
           <div
             id={bodyId}
-            className={`md-content text-[15px] text-stone-700 leading-relaxed ${long && !expanded ? 'line-clamp-5' : ''}`}
+            className={`md-content text-[17px] text-ink leading-relaxed max-w-prose ${long && !expanded ? 'line-clamp-5' : ''}`}
             dangerouslySetInnerHTML={{ __html: renderMarkdown(summary) }}
           />
           {long && (
@@ -109,7 +99,7 @@ export default function BookSummary({ book, onUpdate }) {
               onClick={() => setExpanded((x) => !x)}
               aria-expanded={expanded}
               aria-controls={bodyId}
-              className="mt-1 inline-flex items-center gap-0.5 text-xs font-semibold text-brand-700 hover:text-brand-800"
+              className="mt-1 py-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800"
             >
               {expanded ? 'Show less' : 'Read more'}
               <ChevronDown size={13} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -117,21 +107,21 @@ export default function BookSummary({ book, onUpdate }) {
           )}
         </div>
       ) : (
-        <div className="mt-2 rounded-2xl border border-dashed border-stone-200 p-4">
-          <p className="text-sm text-stone-500">No summary yet.</p>
+        <div>
+          <p className="text-stone-700">No summary yet.</p>
           <div className="flex flex-wrap gap-2 mt-3">
             <Button size="sm" variant="soft" onClick={generate} disabled={generating}>
               {generating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-              {generating ? 'Writing a summary…' : 'Generate summary'}
+              {generating ? 'Writing' : 'Write one for me'}
             </Button>
             <Button size="sm" variant="ghost" onClick={startEdit} disabled={generating}>
-              <Pencil size={14} /> Write one
+              <Pencil size={14} /> I’ll write it
             </Button>
           </div>
         </div>
       )}
 
-      {error && <p role="alert" className="text-xs text-status-dnf mt-2">{error}</p>}
-    </section>
+      {error && <p role="alert" className="text-sm text-status-dnf mt-2">{error}</p>}
+    </Section>
   );
 }

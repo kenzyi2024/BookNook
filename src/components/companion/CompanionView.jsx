@@ -4,6 +4,7 @@ import { useApi } from '../../hooks/useApi';
 import { library } from '../../lib/library';
 import { companionPrompt, starters } from '../../lib/companion';
 import { renderMarkdown } from '../../lib/markdown';
+import Tabs from '../ui/Tabs';
 import DiscoverView from '../discover/DiscoverView';
 
 /**
@@ -17,19 +18,7 @@ export default function CompanionView({ books, onAdd, opening }) {
     <div className="animate-in fade-in duration-500 mb-10">
       <div className="max-w-3xl mx-auto">
         <h1 className="font-display font-semibold text-3xl sm:text-4xl text-ink tracking-tight">Your reading companion</h1>
-        <div role="tablist" aria-label="Companion" className="flex gap-6 mt-4 mb-6 border-b border-stone-300/70">
-          {[['talk', 'Talk about books'], ['find', 'Find a book']].map(([id, label]) => (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={mode === id}
-              onClick={() => setMode(id)}
-              className={`py-3 -mb-px border-b-2 font-semibold ${mode === id ? 'border-brand-500 text-ink' : 'border-transparent text-stone-500 hover:text-ink'}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <Tabs label="Companion" className="mt-4 mb-6" tabs={[['talk', 'Talk about books'], ['find', 'Find a book']]} value={mode} onChange={setMode} />
       </div>
       {mode === 'find' ? <DiscoverView books={books} onAdd={onAdd} /> : <Chat books={books} opening={opening} />}
     </div>

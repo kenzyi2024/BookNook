@@ -288,6 +288,7 @@ export default function App() {
               book={selectedBook}
               books={books}
               onUpdate={(updates) => handleUpdateBook(selectedBook._id, updates)}
+              onPersistCover={persistCover}
               onBack={closeBook}
               onDelete={handleDeleteBook}
               onReflect={() => openReflectForBook(selectedBook)}

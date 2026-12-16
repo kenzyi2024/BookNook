@@ -5,19 +5,11 @@ import Achievements from './Achievements';
 import ReadingCalendar from './ReadingCalendar';
 import { Columns, Rows } from './charts';
 import PageHeader from '../ui/PageHeader';
+import Section from '../ui/Section';
 import Button from '../ui/Button';
 import { readingStats, finishedYears, readingDaysMap, streaks } from '../../lib/stats';
 
 const num = (n) => n.toLocaleString();
-
-function Section({ title, children }) {
-  return (
-    <section className="min-w-0 border-t border-stone-300/70 pt-7">
-      <h2 className="font-display font-semibold text-2xl text-ink mb-5">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 /** The reader's year, told in a sentence and then in charts you can open. */
 export default function MetricsView({ books, onOpen }) {

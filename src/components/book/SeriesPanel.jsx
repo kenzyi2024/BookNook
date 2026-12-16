@@ -1,128 +1,83 @@
 import { useState } from 'react';
-import { Library, Check, X, Pencil, Sparkles, Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { useApi } from '../../hooks/useApi';
 import { useToast } from '../ui/ToastProvider';
+import Section from '../ui/Section';
+import Button from '../ui/Button';
+import BookButton from '../ui/BookButton';
 
-const STATUS_DOT = {
-  read: '#4c9a76',
-  reading: '#e0a13a',
-  want_to_read: '#8aa0c4',
-  dnf: '#c98a8a',
-};
+const field = 'bg-surface border border-stone-300 rounded-xl px-3 py-2.5 text-ink placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-brand-400';
+const place = (b) => b.seriesIndex ?? 999;
 
-/**
- * Series grouping for a book: name + position, plus a list of the other books
- * in the same series (in reading order) so a reader can see where they are.
- */
-export default function SeriesPanel({ book, books, onUpdate, onOpenBook }) {
+/** The series a book belongs to, with the others on the shelf in reading order. */
+export default function SeriesPanel({ book, books, onUpdate, onOpenBook, onPersistCover }) {
   const api = useApi();
   const toast = useToast();
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(book.series || '');
-  const [index, setIndex] = useState(book.seriesIndex != null ? String(book.seriesIndex) : '');
+  const [draft, setDraft] = useState(null); // { name, number } while editing
   const [busy, setBusy] = useState(false);
 
-  const save = () => {
-    onUpdate({ series: name.trim(), seriesIndex: index.trim() === '' ? null : Number(index) });
-    setEditing(false);
+  const save = async (e) => {
+    e.preventDefault();
+    const number = parseFloat(draft.number);
+    const ok = await onUpdate({ series: draft.name.trim(), seriesIndex: draft.name.trim() && Number.isFinite(number) ? number : null });
+    if (ok !== false) setDraft(null);
   };
 
-  const findSeries = async () => {
+  const find = async () => {
     setBusy(true);
     try {
-      const prompt =
-        `Is the book "${book.title}" by ${book.author} part of a book series? ` +
-        `If yes, reply EXACTLY:\nSeries: <series name>\nNumber: <book number as a digit>\n` +
-        `If it is a standalone book, reply with just: none`;
-      const text = await api.generateAI(prompt);
-      if (/^\s*none[.!]?\s*$/i.test(text.trim())) {
-        toast.success('This looks like a standalone book.');
-        return;
-      }
-      const sName = (text.match(/Series\s*:\s*(.+)/i)?.[1] || '').replace(/\*+/g, '').trim();
-      const numRaw = (text.match(/Number\s*:\s*([\d.]+)/i)?.[1] || '').trim();
-      if (!sName) { toast.error("Couldn't determine the series."); return; }
-      setName(sName);
-      setIndex(numRaw);
-      setEditing(true);
-      toast.success('Found it — review and save.');
+      const text = await api.generateAI(
+        `Is the book "${book.title}" by ${book.author} part of a book series? If yes, reply EXACTLY:\nSeries: <series name>\nNumber: <book number as a digit>\n` +
+        'If it is a standalone book, reply with just: none'
+      );
+      if (/^\s*none[.!]?\s*$/i.test(text.trim())) { toast.success('This looks like a standalone book.'); return; }
+      const name = (text.match(/Series\s*:\s*(.+)/i)?.[1] || '').replace(/\*+/g, '').trim();
+      if (!name) { toast.error('Couldn’t tell whether this is part of a series.'); return; }
+      setDraft({ name, number: text.match(/Number\s*:\s*([\d.]+)/i)?.[1] || '' }); // theirs to check before saving
     } catch (err) {
-      toast.error(err.message || 'AI features need a free account.');
+      toast.error(err.message);
     } finally {
       setBusy(false);
     }
   };
 
-  const siblings = book.series
-    ? books
-        .filter((b) => b.series && b.series.toLowerCase() === book.series.toLowerCase())
-        .sort((a, b) => (a.seriesIndex ?? 999) - (b.seriesIndex ?? 999) || a.title.localeCompare(b.title))
-    : [];
+  const series = (book.series || '').toLowerCase();
+  const together = series ? books.filter((b) => (b.series || '').toLowerCase() === series).sort((a, b) => place(a) - place(b) || a.title.localeCompare(b.title)) : [];
 
   return (
-    <div className="mt-5">
-      <div className="flex items-center gap-3">
-        <span className="text-sm font-semibold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
-          <Library size={14} /> Series
-        </span>
-        {!editing && (
-          <div className="ml-auto flex items-center gap-3">
-            <button onClick={findSeries} disabled={busy} className="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1 disabled:opacity-50">
-              {busy ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} Find with AI
-            </button>
-            <button onClick={() => setEditing(true)} className="text-xs font-semibold text-stone-400 hover:text-brand-600 inline-flex items-center gap-1">
-              {book.series ? <><Pencil size={12} /> Edit</> : '+ Add'}
-            </button>
-          </div>
-        )}
-      </div>
-
-      {editing ? (
-        <div className="flex flex-wrap items-center gap-2 mt-2">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Series name"
-            className="flex-1 min-w-[160px] bg-surface border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
-          />
-          <input
-            type="number"
-            value={index}
-            onChange={(e) => setIndex(e.target.value)}
-            placeholder="#"
-            className="w-16 bg-surface border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
-          />
-          <button onClick={save} className="bg-brand-500 hover:bg-brand-600 text-white rounded-full p-2" aria-label="Save series"><Check size={16} /></button>
-          <button onClick={() => { setEditing(false); setName(book.series || ''); setIndex(book.seriesIndex != null ? String(book.seriesIndex) : ''); }} className="text-stone-400 hover:text-ink rounded-full p-2" aria-label="Cancel"><X size={16} /></button>
-        </div>
-      ) : !book.series ? (
-        <p className="text-sm text-stone-400 mt-1">Not part of a series.</p>
+    <Section title="Series">
+      {draft ? (
+        <form onSubmit={save} className="flex flex-wrap gap-2 max-w-lg">
+          <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={300} aria-label="Series name" placeholder="Series name" className={`${field} flex-1 min-w-40`} />
+          <input type="number" step="any" value={draft.number} onChange={(e) => setDraft({ ...draft, number: e.target.value })} aria-label="Number in the series" placeholder="No." className={`${field} w-20`} />
+          <Button type="submit" pill={false}>Save</Button>
+          <Button type="button" variant="ghost" pill={false} onClick={() => setDraft(null)}>Cancel</Button>
+        </form>
       ) : (
-        <div className="mt-2">
-          <p className="text-sm text-ink font-semibold">
-            {book.series}{book.seriesIndex != null ? <span className="text-stone-400 font-normal"> · Book {book.seriesIndex}</span> : null}
+        <>
+          <p className="text-stone-700">
+            {book.series ? <><span className="font-semibold text-ink">{book.series}</span>{book.seriesIndex != null && `, book ${book.seriesIndex}`}</> : 'Not part of a series, as far as your shelf knows.'}
           </p>
-          {siblings.length > 1 && (
-            <div className="mt-2 rounded-xl border border-stone-200/70 divide-y divide-stone-100 overflow-hidden bg-surface">
-              {siblings.map((b) => {
-                const isCurrent = b._id === book._id;
-                return (
-                  <button
-                    key={b._id}
-                    onClick={() => !isCurrent && onOpenBook(b)}
-                    disabled={isCurrent}
-                    className={`w-full flex items-center gap-3 px-3 py-2 text-left text-sm transition-colors ${isCurrent ? 'bg-brand-50' : 'hover:bg-stone-50'}`}
-                  >
-                    <span className="w-6 text-center text-xs font-bold text-stone-400 shrink-0">{b.seriesIndex ?? '—'}</span>
-                    <span className={`flex-1 min-w-0 truncate ${isCurrent ? 'font-semibold text-brand-700' : 'text-stone-700'}`}>{b.title}</span>
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: STATUS_DOT[b.status] || STATUS_DOT.want_to_read }} title={b.status} />
-                  </button>
-                );
-              })}
-            </div>
+          {together.length > 1 && (
+            <ol className="flex gap-4 overflow-x-auto no-scrollbar pt-3 pb-3">
+              {together.map((b) => (
+                <li key={b._id} className="w-16 shrink-0" aria-current={b._id === book._id || undefined}>
+                  <BookButton book={b} onOpen={(x) => x._id !== book._id && onOpenBook(x)} onPersistCover={onPersistCover} className={`w-16 h-24 ${b._id === book._id ? 'outline-2 outline-offset-3 outline-brand-500' : ''}`} titleClass="text-[11px]" />
+                  <span className="block text-center text-sm text-stone-600 mt-2 tabular-nums">{b.seriesIndex ?? ''}</span>
+                </li>
+              ))}
+            </ol>
           )}
-        </div>
+          <div className="flex flex-wrap gap-2 mt-3 -ml-3">
+            <Button variant="ghost" size="sm" onClick={() => setDraft({ name: book.series || '', number: book.seriesIndex ?? '' })}>{book.series ? 'Change' : 'Add it to one'}</Button>
+            {!book.series && (
+              <Button variant="ghost" size="sm" onClick={find} disabled={busy}>
+                {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Look it up
+              </Button>
+            )}
+          </div>
+        </>
       )}
-    </div>
+    </Section>
   );
 }

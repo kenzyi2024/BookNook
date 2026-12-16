@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { logPage } from './progress';
+import { logPage, pace, bookMap } from './progress';
+import { elapsed, start, pause } from './timer';
 import { readingStats, readingDaysMap, streaks, lastWeek, finishedYears } from './stats';
 import { companionPrompt, starters } from './companion';
 
@@ -8,18 +9,58 @@ const at = (daysAgo, h = 21) => new Date(2026, 5, 15 - daysAgo, h).toISOString()
 
 describe('logging a page', () => {
   it('records the session and moves the page', () => {
-    const { updates, filled } = logPage({ status: 'reading', startedAt: '2026-06-01', currentPage: 40, totalPages: 200, sessions: [] }, 60, now);
+    const { updates, filled } = logPage({ status: 'reading', startedAt: '2026-06-01', currentPage: 40, totalPages: 200, sessions: [] }, 60, { now });
     expect(updates.currentPage).toBe(60);
     expect(updates.sessions[0]).toMatchObject({ pagesRead: 20, endPage: 60, percent: 10 });
     expect(updates.status).toBeUndefined();
     expect(filled).toEqual([]);
   });
   it('starts an unread book, finishes at the last page, and clamps beyond it', () => {
-    expect(logPage({ status: 'want_to_read', totalPages: 200 }, 10, now).updates).toMatchObject({ status: 'reading', startedAt: '2026-06-15' });
-    expect(logPage({ status: 'want_to_read', totalPages: 200 }, 999, now).updates).toMatchObject({
+    expect(logPage({ status: 'want_to_read', totalPages: 200 }, 10, { now }).updates).toMatchObject({ status: 'reading', startedAt: '2026-06-15' });
+    expect(logPage({ status: 'want_to_read', totalPages: 200 }, 999, { now }).updates).toMatchObject({
       currentPage: 200, status: 'read', startedAt: '2026-06-15', finishedAt: '2026-06-15',
     });
-    expect(logPage({ status: 'reading', startedAt: '2026-06-01', finishedAt: '2025-01-01', totalPages: 200 }, 200, now).updates.finishedAt).toBeUndefined();
+    expect(logPage({ status: 'reading', startedAt: '2026-06-01', finishedAt: '2025-01-01', totalPages: 200 }, 200, { now }).updates.finishedAt).toBeUndefined();
+  });
+  it('treats going back as a correction, not as reading', () => {
+    const b = { status: 'reading', currentPage: 120, totalPages: 200, sessions: [] };
+    expect(logPage(b, 100, { now }).updates).toEqual({ currentPage: 100 });
+    expect(logPage(b, 120, { now, minutes: 15 }).updates.sessions[0]).toMatchObject({ pagesRead: 0, minutes: 15 });
+  });
+  it('can place the bookmark without counting it as today\'s reading', () => {
+    const { updates } = logPage({ status: 'want_to_read', totalPages: 300 }, 150, { now, count: false });
+    expect(updates).toMatchObject({ currentPage: 150, status: 'reading' });
+    expect(updates.sessions).toBeUndefined();
+  });
+});
+
+describe('pace and the map of a book', () => {
+  const book = {
+    currentPage: 100, totalPages: 200,
+    sessions: [{ date: at(3), endPage: 30, pagesRead: 30 }, { date: at(1), endPage: 60, pagesRead: 30 }, { date: at(1, 22), endPage: 100, pagesRead: 40 }],
+    quotes: [{ page: 20, text: 'a' }, { page: 30, text: 'b' }, { page: 0, text: 'no page' }, { page: 900, text: 'other edition' }],
+    motifs: [{ name: 'Water', sightings: [{ page: 90, note: 'rain' }] }],
+  };
+  it('estimates from days of reading, and only with enough of them', () => {
+    expect(pace(book)).toEqual({ perDay: 50, daysLeft: 2 });
+    expect(pace({ ...book, sessions: book.sessions.slice(0, 1) })).toBeNull();
+    expect(pace({ ...book, currentPage: 200 })).toBeNull();
+  });
+  it('groups nearby pins and keeps everything on the page', () => {
+    const m = bookMap(book);
+    expect([m.at, m.stops]).toEqual([50, [15, 30]]);
+    expect(m.pins.map((p) => [p.at, p.items.length])).toEqual([[10, 2], [45, 1], [100, 1]]);
+    expect(m.pins[1].items[0].text).toBe('Water: rain');
+  });
+});
+
+describe('the reading timer', () => {
+  it('counts time that passed while the phone was locked, across pauses', () => {
+    let t = start({ banked: 0, startedAt: null }, 1000);
+    expect(elapsed(t, 601000)).toBe(600000);
+    t = pause(t, 601000);
+    expect(elapsed(t, 9e9)).toBe(600000);
+    expect(elapsed(start(t, 2000000), 2060000)).toBe(660000);
   });
 });
 

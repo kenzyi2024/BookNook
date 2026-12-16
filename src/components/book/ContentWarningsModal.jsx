@@ -70,7 +70,7 @@ export default function ContentWarningsModal({ book, current = [], onSave, onClo
       });
       toast.success(`Suggested ${parsed.length} — review the levels and save.`);
     } catch (err) {
-      toast.error(err.message || 'AI features need a free account.');
+      toast.error(err.message);
     } finally {
       setAiBusy(false);
     }

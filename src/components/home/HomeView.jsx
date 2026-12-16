@@ -3,12 +3,10 @@ import { ArrowRight, Feather, X, Plus, Send } from 'lucide-react';
 import NookScene from './NookScene';
 import { timeOfDay } from '../../lib/format';
 import BookButton from '../ui/BookButton';
+import QuickLog from '../book/QuickLog';
 import Button from '../ui/Button';
 import { useProfile } from '../../context/ProfileContext';
-import { useToast } from '../ui/ToastProvider';
 import { readingDaysMap, readingStats, streaks, lastWeek } from '../../lib/stats';
-import { logPage } from '../../lib/progress';
-import { filledMessage } from '../../lib/readingDates';
 
 const HELLO = { morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Still up' };
 const byRecent = (a, b) => (a.updatedAt < b.updatedAt ? 1 : -1);
@@ -70,7 +68,9 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
                   <div className="min-w-0 flex-1 flex flex-col">
                     <button onClick={() => onOpen(current)} className="text-left font-display font-semibold text-2xl leading-tight text-ink hover:text-brand-700">{current.title}</button>
                     <p className="text-stone-600 mt-1">{current.author}</p>
-                    <QuickLog key={`${current._id}-${current.currentPage}`} book={current} onUpdateBook={onUpdateBook} />
+                    <div className="mt-auto pt-4">
+                      <QuickLog key={current._id} book={current} onUpdate={(updates) => onUpdateBook(current._id, updates)} />
+                    </div>
                   </div>
                 </div>
                 {reading.length > 1 && (
@@ -144,46 +144,6 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function QuickLog({ book, onUpdateBook }) {
-  const toast = useToast();
-  const total = book.totalPages || 1;
-  const [page, setPage] = useState('');
-  const pct = Math.min(100, Math.round(((book.currentPage || 0) / total) * 100));
-  const save = async (e) => {
-    e.preventDefault();
-    const n = parseInt(page, 10);
-    if (!Number.isFinite(n) || n < 0) return;
-    const { updates, filled } = logPage(book, n);
-    const ok = await onUpdateBook(book._id, updates);
-    if (ok === false) return;
-    if (updates.status === 'read') toast.success(`You finished ${book.title}! It’s on the pile.`, 6000);
-    else toast.success(filled.length ? filledMessage(filled) : `Saved. You’re on page ${updates.currentPage}.`);
-  };
-  return (
-    <div className="mt-auto pt-4">
-      <div className="h-2 rounded-full bg-brand-100 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress in ${book.title}`}>
-        <div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="text-sm text-stone-600 mt-2 tabular-nums">Page {book.currentPage || 0} of {total}</p>
-      <form onSubmit={save} className="flex items-center gap-2 mt-3">
-        <label htmlFor={`page-${book._id}`} className="sr-only">What page are you on now?</label>
-        <input
-          id={`page-${book._id}`}
-          type="number"
-          inputMode="numeric"
-          min="0"
-          max={total}
-          value={page}
-          onChange={(e) => setPage(e.target.value)}
-          placeholder="Page"
-          className="w-20 bg-surface border border-stone-300 rounded-xl px-3 py-2.5 text-ink tabular-nums placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-brand-400"
-        />
-        <Button type="submit" pill={false} disabled={page === ''}>I’m here</Button>
-      </form>
     </div>
   );
 }

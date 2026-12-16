@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CalendarDays } from 'lucide-react';
 import { toDateKey, todayKey, validateReadingDates, readingDays, formatReadingDate } from '../../lib/readingDates';
 import { useToast } from '../ui/ToastProvider';
+import Section from '../ui/Section';
 
 /**
  * Start / finish date controls for a book. Both are optional calendar dates.
@@ -54,7 +54,7 @@ export default function ReadingDates({ book, onUpdate }) {
     const value = draft[key];
     return (
       <div className="min-w-0">
-        <label htmlFor={id} className="block text-xs font-semibold text-stone-500 mb-1">
+        <label htmlFor={id} className="block text-sm text-stone-600 mb-1">
           {label}
         </label>
         <div className="flex items-center gap-2">
@@ -67,14 +67,14 @@ export default function ReadingDates({ book, onUpdate }) {
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(draft); } }}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `dates-error-${book._id}` : undefined}
-            className="w-full min-w-0 bg-surface border border-stone-200 rounded-lg px-2.5 py-1.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-400"
+            className="w-full min-w-0 bg-surface border border-stone-300 rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand-400"
             {...extra}
           />
           {value ? (
             <button
               type="button"
               onClick={() => commitField(key, '')}
-              className="text-xs font-semibold text-stone-500 hover:text-status-dnf shrink-0"
+              className="py-2 text-sm font-semibold text-stone-600 hover:text-status-dnf shrink-0"
               aria-label={`Clear ${label.toLowerCase()}`}
             >
               Clear
@@ -83,7 +83,7 @@ export default function ReadingDates({ book, onUpdate }) {
             <button
               type="button"
               onClick={() => commitField(key, today)}
-              className="text-xs font-semibold text-brand-700 hover:text-brand-800 shrink-0"
+              className="py-2 text-sm font-semibold text-brand-700 hover:text-brand-800 shrink-0"
               aria-label={`Set ${label.toLowerCase()} to today`}
             >
               Today
@@ -95,35 +95,23 @@ export default function ReadingDates({ book, onUpdate }) {
   };
 
   return (
-    <div className="mt-5">
-      <div className="flex items-center gap-2">
-        <CalendarDays size={15} className="text-stone-400" />
-        <span className="text-sm font-semibold text-stone-500 uppercase tracking-wider">Reading dates</span>
-        {days != null && (
-          <span
-            className="ml-auto text-xs font-medium text-stone-500"
-            title="Counting both the start and the finish day"
-          >
-            {days} day{days === 1 ? '' : 's'} of reading
-          </span>
-        )}
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 max-w-md">
+    <Section title="Reading dates" lead={days != null ? `${days} day${days === 1 ? '' : 's'}, counting the first and the last.` : undefined}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
         {field('startedAt', 'Started')}
         {field('finishedAt', 'Finished', { min: draft.startedAt || undefined })}
       </div>
       {error ? (
-        <p id={`dates-error-${book._id}`} role="alert" className="text-xs text-status-dnf mt-1.5">
+        <p id={`dates-error-${book._id}`} role="alert" className="text-sm text-status-dnf mt-2">
           {error}
         </p>
       ) : !stored.startedAt && !stored.finishedAt ? (
-        <p className="text-xs text-stone-500 mt-1.5">Optional — add them if you want to track when you read this.</p>
+        <p className="text-sm text-stone-600 mt-2">Optional. Add them if you want to remember when you read this.</p>
       ) : (
         <p className="text-xs text-stone-500 mt-1.5 sr-only">
           {stored.startedAt ? `Started ${formatReadingDate(stored.startedAt)}. ` : ''}
           {stored.finishedAt ? `Finished ${formatReadingDate(stored.finishedAt)}.` : ''}
         </p>
       )}
-    </div>
+    </Section>
   );
 }

@@ -30,9 +30,9 @@ export function ToastProvider({ children }) {
   }, []);
 
   const notify = useCallback(
-    (message, type = 'info', duration = 4000) => {
+    (message, type = 'info', duration = 4000, action = null) => {
       const id = ++idSeq;
-      setToasts((t) => [...t, { id, message, type }]);
+      setToasts((t) => [...t, { id, message, type, action }]);
       if (duration) setTimeout(() => dismiss(id), duration);
       return id;
     },
@@ -42,10 +42,11 @@ export function ToastProvider({ children }) {
   // Stable identity so consumers that list `toast` in effect deps don't re-run
   // every time a notification appears/dismisses.
   const toast = useMemo(() => ({
-    success: (m, d) => notify(m, 'success', d),
-    error: (m, d) => notify(m, 'error', d),
-    info: (m, d) => notify(m, 'info', d),
-  }), [notify]);
+    success: (m, d, action) => notify(m, 'success', d, action),
+    error: (m, d, action) => notify(m, 'error', d, action),
+    info: (m, d, action) => notify(m, 'info', d, action),
+    dismiss,
+  }), [notify, dismiss]);
 
   return (
     <ToastContext.Provider value={toast}>
@@ -59,6 +60,11 @@ export function ToastProvider({ children }) {
           >
             <span className="mt-0.5 shrink-0">{ICONS[t.type]}</span>
             <p className="text-sm text-ink/90 leading-snug flex-1">{t.message}</p>
+            {t.action && (
+              <button onClick={() => { dismiss(t.id); t.action.onClick(); }} className="shrink-0 text-sm font-semibold text-brand-700 hover:underline underline-offset-4">
+                {t.action.label}
+              </button>
+            )}
             <button
               onClick={() => dismiss(t.id)}
               className="text-stone-400 hover:text-ink transition-colors shrink-0"

@@ -269,38 +269,6 @@ body {
   animation: bn-page-flip 1.5s infinite ease-in-out;
 }
 
-/* --- Typewriter caret --- */
-@keyframes bn-caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-.bn-caret { animation: bn-caret 0.9s step-end infinite; }
-
-/* --- Journal: open-on-enter + page-turn between sections --- */
-@keyframes bn-journal-open {
-  0%   { opacity: 0; transform: perspective(1600px) rotateX(-14deg) translateY(10px) scale(0.98); }
-  100% { opacity: 1; transform: perspective(1600px) rotateX(0deg) translateY(0) scale(1); }
-}
-.bn-open { transform-origin: top center; animation: bn-journal-open 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-
-@keyframes bn-page-turn {
-  0%   { opacity: 0; transform: perspective(1400px) rotateY(-92deg); filter: brightness(0.85); }
-  55%  { opacity: 1; }
-  100% { opacity: 1; transform: perspective(1400px) rotateY(0deg); filter: brightness(1); }
-}
-.bn-page-turn { transform-origin: left center; animation: bn-page-turn 0.5s ease-out both; }
-
-/* --- Aged-paper surface for AI results / journal --- */
-.aged-paper {
-  background-color: #FBF5EA;
-  color: #3A2E26;
-  background-image: radial-gradient(120% 80% at 15% 0%, rgba(180, 140, 90, 0.08), transparent 45%);
-  box-shadow: inset 0 0 42px rgba(140, 95, 40, 0.07), 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-.dark .aged-paper {
-  background-color: #2A2016;
-  color: #ECDFCA;
-  background-image: radial-gradient(120% 80% at 15% 0%, rgba(224, 145, 47, 0.08), transparent 45%);
-  box-shadow: inset 0 0 50px rgba(224, 145, 47, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
 /* A book standing face-out: a hard-edged object with a hinge, lifted on hover. */
 .bn-book {
   border-radius: 3px;
@@ -325,4 +293,38 @@ body {
   border-radius: 2px;
   background: linear-gradient(var(--spine-1), var(--spine-2) 22%, var(--spine-3) 24%, var(--spine-4));
   box-shadow: 0 8px 12px -5px rgb(45 25 10 / 0.35);
+}
+
+/* The top of a book's page: the cover stands on a ledge beside its title. On a
+   phone what to do next sits under the ledge; with more room it's beside the book. */
+.bn-stand {
+  display: grid;
+  grid-template: 'cover title' 'ledge ledge' 'now now' / auto minmax(0, 1fr);
+  column-gap: 1.25rem;
+}
+@media (min-width: 48rem) {
+  .bn-stand {
+    grid-template: 'cover title' 1fr 'cover now' auto 'ledge ledge' auto / auto minmax(0, 1fr);
+    column-gap: 2.5rem;
+    row-gap: 1.25rem;
+  }
+  .bn-stand > .bn-ledge { margin-top: -1.25rem; }
+}
+
+/* A closed book seen from the page side: fine lines for the stacked paper. */
+.bn-edge {
+  background: repeating-linear-gradient(var(--color-brand-100) 0 3px, color-mix(in oklab, var(--color-brand-200) 55%, var(--color-brand-100)) 3px 4px);
+}
+
+/* Ruled paper to write on. The lines scroll with the text. */
+.bn-page {
+  --rule: color-mix(in oklab, var(--color-brand-300) 42%, transparent);
+  line-height: 2rem;
+  padding: 0.5rem 1rem 0.5rem 3.25rem;
+  border-radius: 4px 14px 14px 4px;
+  background:
+    linear-gradient(90deg, transparent 2.5rem, color-mix(in oklab, var(--color-status-dnf) 45%, transparent) 2.5rem calc(2.5rem + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--rule) calc(2rem - 1px) 2rem) 0 0.25rem local,
+    var(--color-surface);
+  box-shadow: 0 1px 1px rgb(45 25 10 / 0.18), 0 8px 16px -8px rgb(45 25 10 / 0.25);
 }

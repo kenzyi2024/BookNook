@@ -34,7 +34,7 @@ export default function StarRating({ value = 0, size = 24, onChange }) {
 
   const content = (
     <div ref={rowRef} className="flex items-center relative" aria-hidden={interactive ? true : undefined}>
-      <div className="flex gap-1 text-stone-200 dark:text-stone-300/40">{stars('fill-current')}</div>
+      <div className="flex gap-1 text-stone-300">{stars('fill-current')}</div>
       <div
         className="flex gap-1 text-brand-400 absolute top-0 left-0 overflow-hidden pointer-events-none"
         style={{ width: `${pct}%` }}

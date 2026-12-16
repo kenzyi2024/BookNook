@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Download, Share2 } from 'lucide-react';
 import Button from './Button';
+import Choice, { ColorChoice } from './Choice';
 import { useToast } from './ToastProvider';
 import { useTheme } from '../../context/ThemeContext';
 import { drawShareCard, SHAPES, WIDTH } from '../../lib/shareCard';
@@ -86,17 +87,7 @@ export default function PictureMaker({ card, name, label, children }) {
           <Choice label="Shape" options={[['post', 'Post'], ['story', 'Story']]} value={shape} onChange={setShape} />
           <Choice label="Light" options={[[false, 'Daytime'], [true, 'Lamplight']]} value={night} onChange={setNight} />
         </div>
-        <fieldset>
-          <legend className="text-sm font-semibold text-ink mb-1">Color</legend>
-          <div className="flex flex-wrap -ml-1.5">
-            {Object.entries(THEMES).map(([id, t]) => (
-              <label key={id} className="w-11 h-11 grid place-items-center cursor-pointer" title={t.label}>
-                <input type="radio" name="share-color" className="peer sr-only" checked={theme === id} onChange={() => setTheme(id)} aria-label={t.label} />
-                <span className="w-7 h-7 rounded-full peer-checked:ring-2 ring-offset-2 ring-offset-paper ring-ink peer-focus-visible:outline-2 outline-brand-500 outline-offset-4" style={{ backgroundColor: t.swatch }} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ColorChoice value={theme} onChange={setTheme} />
         {children}
         {cut && <p role="status" className="text-sm text-ink">The end doesn’t fit on this page.{shape === 'post' ? ' A story has more room.' : ''}</p>}
         <div className="flex sm:flex-col gap-2">
@@ -106,21 +97,5 @@ export default function PictureMaker({ card, name, label, children }) {
         </div>
       </div>
     </div>
-  );
-}
-
-function Choice({ label, options, value, onChange }) {
-  return (
-    <fieldset>
-      <legend className="text-sm font-semibold text-ink mb-1.5">{label}</legend>
-      <div className="inline-flex rounded-full border border-stone-300 bg-surface p-0.5">
-        {options.map(([id, text]) => (
-          <label key={text} className="cursor-pointer">
-            <input type="radio" name={`share-${label}`} className="peer sr-only" checked={value === id} onChange={() => onChange(id)} />
-            <span className="flex items-center min-h-10 px-3 sm:px-4 rounded-full text-sm font-semibold text-stone-600 peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:outline-2 outline-brand-500 outline-offset-2">{text}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

@@ -1,76 +1,34 @@
-import { useEffect, useRef } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import Button from './Button';
+import { useDialog } from '../../hooks/useDialog';
 
 /**
- * Accessible confirmation modal — replaces window.confirm().
- * Rendered only when `open` is true.
+ * Asks before something that matters, starting on the safe answer. Shown only
+ * while `open`. It's placed outside any window it's opened from, so Escape
+ * answers this question and doesn't also close what's behind it.
  */
-export default function ConfirmDialog({
-  open,
-  title = 'Are you sure?',
-  message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
-  danger = false,
-  onConfirm,
-  onCancel,
-}) {
-  const cancelRef = useRef(null);
+export default function ConfirmDialog({ open, ...props }) {
+  return open ? createPortal(<Question {...props} />, document.body) : null;
+}
 
-  // Escape-to-close, focus the (safe) Cancel button on open, restore focus after.
-  useEffect(() => {
-    if (!open) return undefined;
-    const previouslyFocused = document.activeElement;
-    cancelRef.current?.focus();
-    const onKey = (e) => { if (e.key === 'Escape') onCancel?.(); };
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); previouslyFocused?.focus?.(); };
-  }, [open, onCancel]);
-
-  if (!open) return null;
-
+function Question({ title = 'Are you sure?', message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, onConfirm, onCancel }) {
+  const ref = useDialog(onCancel);
   return (
-    <div
-      className="fixed inset-0 z-[97] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm animate-in fade-in"
-      onClick={onCancel}
-    >
+    <div className="fixed inset-0 z-[97] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm animate-in fade-in" onClick={onCancel}>
       <div
-        role="dialog"
+        ref={ref}
+        role="alertdialog"
         aria-modal="true"
         aria-label={title}
-        className="bg-surface w-full max-w-sm rounded-3xl shadow-2xl p-6 animate-in zoom-in-95"
+        aria-describedby={message ? 'confirm-message' : undefined}
         onClick={(e) => e.stopPropagation()}
+        className="bg-paper text-ink w-full max-w-sm rounded-3xl shadow-2xl p-6 outline-none"
       >
-        <div className="flex items-start gap-4">
-          <span
-            className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center ${
-              danger ? 'bg-red-50 text-status-dnf' : 'bg-brand-50 text-brand-600'
-            }`}
-          >
-            <AlertTriangle size={22} />
-          </span>
-          <div className="flex-1">
-            <h3 className="font-display font-bold text-lg text-ink">{title}</h3>
-            {message && <p className="text-sm text-stone-500 mt-1 leading-relaxed">{message}</p>}
-          </div>
-        </div>
-
-        <div className="flex gap-3 mt-6">
-          <button
-            ref={cancelRef}
-            onClick={onCancel}
-            className="flex-1 py-2.5 rounded-full font-semibold text-sm text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors"
-          >
-            {cancelLabel}
-          </button>
-          <button
-            onClick={onConfirm}
-            className={`flex-1 py-2.5 rounded-full font-semibold text-sm text-white transition-colors ${
-              danger ? 'bg-status-dnf hover:brightness-95' : 'bg-brand-500 hover:bg-brand-600'
-            }`}
-          >
-            {confirmLabel}
-          </button>
+        <h2 className="font-display font-semibold text-2xl leading-tight text-balance">{title}</h2>
+        {message && <p id="confirm-message" className="mt-2 text-stone-700 leading-relaxed">{message}</p>}
+        <div className="flex gap-2 mt-6">
+          <Button size="lg" variant="secondary" className="flex-1" onClick={onCancel}>{cancelLabel}</Button>
+          <Button size="lg" className={`flex-1 ${danger ? '!bg-status-dnf hover:brightness-95' : ''}`} onClick={onConfirm}>{confirmLabel}</Button>
         </div>
       </div>
     </div>

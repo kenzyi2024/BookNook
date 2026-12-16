@@ -2,7 +2,7 @@ import LegalLayout from './LegalLayout';
 
 // TODO: set the address you want people to reach you at.
 const CONTACT_EMAIL = 'privacy@booknook.app';
-const LAST_UPDATED = 'December 15, 2026';
+const LAST_UPDATED = 'December 16, 2026';
 
 const H = ({ children }) => (
   <h2 className="font-display font-bold text-xl text-ink mt-8 mb-2">{children}</h2>
@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
         Your books, reading sessions, ratings, notes, quotes, journal, name, photo and settings are
         saved in your browser&rsquo;s storage on the device you use, and nowhere else. If you clear
         that storage or lose the device, we have no copy to give you, so please save a backup file
-        from Account &amp; appearance. Backup files contain your notes, so keep them somewhere private.
+        from Settings. Backup files contain your notes, so keep them somewhere private.
       </P>
 
       <H>What leaves your device</H>
@@ -48,7 +48,7 @@ export default function PrivacyPolicy() {
 
       <H>Deleting your data</H>
       <P>
-        &ldquo;Erase everything on this device&rdquo; in Account &amp; appearance deletes your library
+        &ldquo;Erase everything on this device&rdquo; in Settings deletes your library
         immediately. Backup files you saved are yours to delete.
       </P>
 

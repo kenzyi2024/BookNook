@@ -17,6 +17,7 @@ const CompanionView = lazy(() => import('./components/companion/CompanionView'))
 const Journal = lazy(() => import('./components/journal/Journal'));
 const ReflectionsPanel = lazy(() => import('./components/reflections/ReflectionsPanel'));
 const BookDetailView = lazy(() => import('./components/book/BookDetailView'));
+const Settings = lazy(() => import('./components/account/Settings'));
 const AddBook = lazy(() => import('./components/add/AddBook'));
 import { useApi } from './hooks/useApi';
 import { useProfile } from './context/ProfileContext';
@@ -40,7 +41,7 @@ export default function App() {
 
   const [books, setBooks] = useState([]);
   const [booksLoaded, setBooksLoaded] = useState(false);
-  const [showAccount, setShowAccount] = useState(false);
+  const [settings, setSettings] = useState(''); // '' | 'open' | 'library'
   const [activeTab, setActiveTab] = useState('home');
   const [opening, setOpening] = useState(null); // a chat another screen asked for
   // The open book is looked up from `books` by id, so it always reflects the
@@ -281,20 +282,12 @@ export default function App() {
         activeTab={activeTab}
         onTab={goTo}
         onAdd={openAdd}
+        onSettings={() => setSettings('open')}
         user={user}
-        showAccount={showAccount}
-        onShowAccount={setShowAccount}
-        onUndoImport={undoImport}
-        onErase={eraseAll}
-        books={books}
-        onImport={handleImport}
-        onToggleSample={toggleSample}
-        sampleLoaded={sampleLoaded}
-        sampleBusy={sampleBusy}
       />
 
       <main className="max-w-6xl mx-auto p-4 sm:p-6 pb-32 md:pb-20">
-        {!selectedBook && activeTab === 'home' && <BackupReminder books={books} onOpen={() => setShowAccount(true)} />}
+        {!selectedBook && activeTab === 'home' && <BackupReminder books={books} onOpen={() => setSettings('library')} />}
         <Suspense fallback={<div className="py-20 flex justify-center"><BookLoader /></div>}>
           {selectedBook ? (
             <BookDetailView
@@ -314,7 +307,7 @@ export default function App() {
               books={books}
               dueCount={hideReflections ? 0 : dueList.length}
               onReflect={openReflect}
-              onHideReflect={() => { setHideReflections(true); toast.success('Reflection reminders hidden. Turn them back on in Account & appearance.'); }}
+              onHideReflect={() => { setHideReflections(true); toast.success('Reflection reminders hidden. Turn them back on in Settings.'); }}
               onOpen={openBook}
               onUpdateBook={handleUpdateBook}
               onPersistCover={persistCover}
@@ -353,6 +346,19 @@ export default function App() {
 
       <AiPermission />
       <Suspense fallback={null}>
+        {settings && (
+          <Settings
+            at={settings}
+            books={books}
+            onClose={() => setSettings('')}
+            onToggleSample={toggleSample}
+            sampleLoaded={sampleLoaded}
+            sampleBusy={sampleBusy}
+            onImport={handleImport}
+            onUndoImport={undoImport}
+            onErase={eraseAll}
+          />
+        )}
         {adding && <AddBook books={books} onAdd={handleAddBook} onOpenBook={openFromAdd} />}
 
         {reflectItems && reflectItems.length > 0 && (

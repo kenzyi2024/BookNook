@@ -1,27 +1,12 @@
-import { useState, useRef, useEffect } from 'react';
-import { Plus, Library, BarChart2, Settings, Moon, Sun, Armchair, MessageCircle, NotebookPen, User } from 'lucide-react';
+import { Plus, Library, BarChart2, Armchair, MessageCircle, NotebookPen, User } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
 import AmbientPlayer from '../ambient/AmbientPlayer';
-import AccountModal from '../account/AccountModal';
-import { useTheme } from '../../context/ThemeContext';
 
 /**
- * Top navigation: logo, add-book and a small menu, with the view switcher in
+ * Top navigation: logo, add-book and settings, with the view switcher in
  * the bar on wide screens and along the bottom, within thumb reach, on phones.
  */
-export default function Navbar({ activeTab, onTab, onAdd, user, showAccount, onShowAccount, onToggleSample, sampleLoaded, sampleBusy, books, onImport, onUndoImport, onErase }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { dark, toggleDark } = useTheme();
-  const menuRef = useRef(null);
-
-  useEffect(() => {
-    const onClick = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
-    };
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, []);
-
+export default function Navbar({ activeTab, onTab, onAdd, onSettings, user }) {
   const tabs = [
     { id: 'home', label: 'Nook', icon: <Armchair size={18} /> },
     { id: 'library', label: 'Shelf', icon: <Library size={18} /> },
@@ -73,47 +58,13 @@ export default function Navbar({ activeTab, onTab, onAdd, user, showAccount, onS
             <span className="hidden md:inline text-sm">Add Book</span>
           </button>
 
-          <div className="relative" ref={menuRef}>
-            <button
-              onClick={() => setMenuOpen((o) => !o)}
-              className="w-10 h-10 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center hover:opacity-90 transition-opacity overflow-hidden"
-              aria-label="Account menu"
-              aria-expanded={menuOpen}
-            >
-              {user?.profilePicture ? (
-                <img src={user.profilePicture} alt="Profile" className="w-full h-full object-cover" />
-              ) : (
-                <User size={20} strokeWidth={2.25} />
-              )}
-            </button>
-
-            {menuOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-surface border border-stone-200 rounded-2xl shadow-xl p-2 animate-in fade-in slide-in-from-top-2 z-50">
-                <button
-                  onClick={toggleDark}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
-                  role="switch"
-                  aria-checked={dark}
-                >
-                  <span className="flex items-center gap-2">
-                    {dark ? <Sun size={16} /> : <Moon size={16} />} Dark mode
-                  </span>
-                  <span className={`relative w-9 h-5 rounded-full transition-colors ${dark ? 'bg-brand-500' : 'bg-stone-300'}`}>
-                    <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${dark ? 'left-4' : 'left-0.5'}`} />
-                  </span>
-                </button>
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onShowAccount(true);
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
-                >
-                  <Settings size={16} /> Account & appearance
-                </button>
-              </div>
-            )}
-          </div>
+          <button
+            onClick={onSettings}
+            className="w-11 h-11 rounded-full bg-brand-500 text-white grid place-items-center hover:bg-brand-600 transition-colors overflow-hidden"
+            aria-label="Settings"
+          >
+            {user?.profilePicture ? <img src={user.profilePicture} alt="" className="w-full h-full object-cover" /> : <User size={20} strokeWidth={2.25} />}
+          </button>
         </div>
       </div>
     </nav>
@@ -132,19 +83,6 @@ export default function Navbar({ activeTab, onTab, onAdd, user, showAccount, onS
         ))}
       </div>
     </nav>
-
-    {showAccount && (
-      <AccountModal
-        onClose={() => onShowAccount(false)}
-        onToggleSample={onToggleSample}
-        sampleLoaded={sampleLoaded}
-        sampleBusy={sampleBusy}
-        books={books}
-        onImport={onImport}
-        onUndoImport={onUndoImport}
-        onErase={onErase}
-      />
-    )}
     </>
   );
 }

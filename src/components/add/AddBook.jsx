@@ -62,7 +62,7 @@ export default function AddBook({ books, onAdd, onOpenBook }) {
         <button
           onClick={close}
           aria-label="Close"
-          className="absolute right-3 sm:right-5 top-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-5 z-10 w-11 h-11 rounded-full flex items-center justify-center text-stone-600 hover:text-ink hover:bg-stone-200/60"
+          className="absolute right-3 sm:right-5 top-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-5 z-10 w-11 h-11 rounded-full flex items-center justify-center bg-paper/85 text-stone-600 hover:text-ink hover:bg-stone-200"
         >
           <X size={22} />
         </button>

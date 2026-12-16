@@ -157,12 +157,19 @@ export const library = {
       await ask(meta.delete('beforeImport'));
     }),
 
-  /** Erase the library and profile from this device. */
-  eraseAll: () =>
-    transact('readwrite', async (books, meta) => {
+  /**
+   * Erase everything BookNook keeps on this device: the library and profile, and
+   * what's saved beside them, such as the covers list (which names the books),
+   * timers and settings.
+   */
+  eraseAll: async () => {
+    await transact('readwrite', async (books, meta) => {
       await ask(books.clear());
       await ask(meta.clear());
-    }),
+    });
+    const beside = globalThis.localStorage;
+    if (beside) Object.keys(beside).filter((key) => /^booknook[._]/.test(key)).forEach((key) => beside.removeItem(key));
+  },
 };
 
 // --- Moving over from the old guest mode, which used localStorage ---

@@ -24,6 +24,16 @@ describe('the on-device library', () => {
     await Promise.all([library.update(_id, { rating: 5 }), library.update(_id, { notes: 'spice' })]);
     expect((await library.all())[0]).toMatchObject({ rating: 5, notes: 'spice' });
   });
+  it('leaves nothing about the reader behind when erased', async () => {
+    const saved = { 'booknook.covers.v3': '{"dune|frank herbert":{}}', booknook_timers: '{}', booknook_dark: '1', 'another-site-thing': 'x' };
+    vi.stubGlobal('localStorage', Object.defineProperty(saved, 'removeItem', { value: (k) => { delete saved[k]; } }));
+    await library.create(dune);
+    await library.saveProfile({ name: 'Reader' });
+    await library.eraseAll();
+    expect(await library.all()).toEqual([]);
+    expect(await library.profile()).toBe(null);
+    expect(Object.keys(saved)).toEqual(['another-site-thing']);
+  });
   it('does not treat a cover lookup as the reader changing the book', async () => {
     const b = await library.create({ ...dune });
     expect((await library.update(b._id, { coverUrl: 'https://x/y.jpg' })).updatedAt).toBe(b.updatedAt);

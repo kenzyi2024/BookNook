@@ -1,6 +1,6 @@
 /**
  * AI requests. BookNook is private by default, so nothing is sent until the
- * reader has said yes once; they can turn it off again in Account & appearance.
+ * reader has said yes once; they can turn it off again in Settings.
  */
 const KEY = 'booknook_ai'; // 'on' | 'off' | unset (not asked yet)
 
@@ -38,7 +38,7 @@ async function allowed() {
 
 export async function generateAI(prompt) {
   if (!(await allowed())) {
-    throw new Error('AI features are off. You can turn them on in Account & appearance.');
+    throw new Error('AI features are off. You can turn them on in Settings.');
   }
   let res;
   try {

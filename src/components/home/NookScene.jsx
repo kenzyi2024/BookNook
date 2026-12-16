@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 const SPINES = [1, 2, 3, 4, 5, 6].map((n) => `var(--spine-${n})`);
 const SKY = {
   morning: ['#f7d9b8', '#cfe3e6'],
@@ -12,6 +14,7 @@ const PER_PILE = 13;
  * next to it a pile that grows by one book for every book finished this year.
  */
 export default function NookScene({ finished, time }) {
+  const id = useId().replace(/\W/g, ''); // two nooks can be on screen at once
   const dim = time === 'night' ? 0.3 : time === 'evening' ? 0.12 : 0;
   const lit = time === 'evening' || time === 'night';
   const [top, bottom] = SKY[time];
@@ -25,15 +28,15 @@ export default function NookScene({ finished, time }) {
       aria-label={`Your reading nook in the ${time === 'day' ? 'daytime' : time}. ${finished.length ? `${finished.length} finished book${finished.length === 1 ? '' : 's'} piled by the armchair.` : 'The floor beside the armchair is waiting for your first finished book.'}`}
     >
       <defs>
-        <linearGradient id="nook-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={top} />
           <stop offset="1" stopColor={bottom} />
         </linearGradient>
-        <radialGradient id="nook-glow">
+        <radialGradient id={`${id}-glow`}>
           <stop offset="0" stopColor="#ffd58a" stopOpacity="0.75" />
           <stop offset="1" stopColor="#ffd58a" stopOpacity="0" />
         </radialGradient>
-        <clipPath id="nook-pane"><path d="M440 190V92a56 56 0 0 1 112 0v98z" /></clipPath>
+        <clipPath id={`${id}-pane`}><path d="M440 190V92a56 56 0 0 1 112 0v98z" /></clipPath>
       </defs>
 
       {/* room */}
@@ -47,8 +50,8 @@ export default function NookScene({ finished, time }) {
       <ellipse cx="395" cy="304" rx="205" ry="17" fill="none" stroke="var(--nook-wall)" strokeWidth="2.5" />
 
       {/* window */}
-      <g clipPath="url(#nook-pane)">
-        <rect x="440" y="30" width="112" height="162" fill="url(#nook-sky)" />
+      <g clipPath={`url(#${id}-pane)`}>
+        <rect x="440" y="30" width="112" height="162" fill={`url(#${id}-sky)`} />
         {lit ? (
           <>
             <circle cx="524" cy="74" r="13" fill="#fdf1d3" />
@@ -67,7 +70,7 @@ export default function NookScene({ finished, time }) {
       <path d="M529 174h22l-3 15h-16z" fill="var(--color-brand-500)" />
 
       {/* floor lamp */}
-      {lit && <circle cx="206" cy="112" r="150" fill="url(#nook-glow)" />}
+      {lit && <circle cx="206" cy="112" r="150" fill={`url(#${id}-glow)`} />}
       <path d="M206 112v178M186 291h40" stroke="var(--nook-ink)" strokeWidth="5" strokeLinecap="round" />
       <path d="M184 78h44l16 42h-76z" fill={lit ? '#ffdf9e' : 'var(--nook-shade)'} />
 
@@ -101,7 +104,7 @@ export default function NookScene({ finished, time }) {
       })}
 
       {dim > 0 && <rect x="-1000" width="2800" height="340" fill="#1b1430" opacity={dim} style={{ mixBlendMode: 'multiply' }} />}
-      {lit && <circle cx="250" cy="170" r="190" fill="url(#nook-glow)" opacity="0.4" style={{ mixBlendMode: 'soft-light' }} />}
+      {lit && <circle cx="250" cy="170" r="190" fill={`url(#${id}-glow)`} opacity="0.4" style={{ mixBlendMode: 'soft-light' }} />}
     </svg>
   );
 }

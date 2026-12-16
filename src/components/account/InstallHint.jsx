@@ -3,7 +3,7 @@ import { Share, Download } from 'lucide-react';
 import Button from '../ui/Button';
 
 const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !/Android/.test(navigator.userAgent)); // iPads say they're Macs
 
 // Chrome offers the install prompt once, early — keep it until it's needed.
 let savedPrompt = null;
@@ -18,10 +18,11 @@ if (typeof window !== 'undefined') {
 
 /**
  * How to put BookNook on the home screen. This matters on iPhone and iPad:
- * Safari can erase a website's data after a week without a visit, and the
- * installed app keeps its own separate library, so it should come first.
+ * Safari can erase a website's data after a week without a visit. The installed
+ * app keeps its own separate library there, so a new reader should install it
+ * first, and one who `hasBooks` has to bring a copy of them along.
  */
-export default function InstallHint({ className = '' }) {
+export default function InstallHint({ hasBooks = false, className = '' }) {
   const [prompt, setPrompt] = useState(savedPrompt);
   const [installed, setInstalled] = useState(isInstalled);
 
@@ -32,13 +33,25 @@ export default function InstallHint({ className = '' }) {
 
   if (installed) return null;
   if (isIos()) {
+    const tap = <>Tap <Share size={16} className="inline -mt-1" aria-label="the Share button" /> in Safari, then <b className="font-semibold">Add to Home Screen</b>.</>;
     return (
-      <div className={`rounded-2xl bg-brand-50 border border-brand-100 p-4 text-left text-sm text-brand-900 ${className}`}>
-        <p className="font-semibold">Add BookNook to your Home Screen first</p>
-        <p className="mt-1 leading-relaxed">
-          Tap <Share size={14} className="inline -mt-1" aria-label="the Share button" />, then <strong>Add to Home Screen</strong>, and open
-          it from there. Safari can clear books kept in a browser tab if you don’t visit for a week.
-        </p>
+      <div className={`rounded-2xl bg-brand-50 border border-brand-200 p-4 text-ink ${className}`}>
+        {hasBooks ? (
+          <>
+            <p className="font-semibold">Move in to your Home Screen</p>
+            <p className="mt-1 text-stone-700">Safari can clear a website’s data after a week without a visit. The Home Screen app is safer, but it starts with an empty shelf, so bring your books along:</p>
+            <ol className="mt-2 space-y-1 list-decimal pl-5 text-stone-700">
+              <li>Save a copy of your library below.</li>
+              <li>{tap}</li>
+              <li>Open BookNook from there and choose <b className="font-semibold">I have a library from another device</b>.</li>
+            </ol>
+          </>
+        ) : (
+          <>
+            <p className="font-semibold">On an iPhone or iPad, start from your Home Screen</p>
+            <p className="mt-1 text-stone-700">{tap} Open BookNook from there before adding books, because Safari can clear a website’s data after a week without a visit.</p>
+          </>
+        )}
       </div>
     );
   }
@@ -52,7 +65,7 @@ export default function InstallHint({ className = '' }) {
   };
   return (
     <div className={className}>
-      <Button variant="soft" onClick={install}><Download size={16} /> Install BookNook</Button>
+      <Button variant="soft" className="py-2.5" onClick={install}><Download size={16} /> Install BookNook on this device</Button>
     </div>
   );
 }

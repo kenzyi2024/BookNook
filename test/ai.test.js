@@ -53,8 +53,22 @@ describe('AI function', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     provider(400, '[{"error":{"message":"Please pass a valid API key"}}]');
     expect((await call()).text).toContain('key was refused');
-    provider(400, 'Unknown field');
-    expect((await call()).status).toBe(502);
+    provider(400, '{"error":{"message":"about secret things","status":"FAILED_PRECONDITION"}}');
+    const r = await call();
+    expect(r.status).toBe(502);
+    expect(JSON.parse(r.text).code).toBe('400 FAILED_PRECONDITION');
+    expect(r.text).not.toContain('secret things');
+  });
+  it('asks again without extra settings when a model doesn’t take them', async () => {
+    const bodies = [];
+    vi.stubGlobal('fetch', vi.fn(async (_, { body }) => {
+      bodies.push(JSON.parse(body));
+      return bodies.length === 1
+        ? { ok: false, status: 400, text: async () => '{"status":"INVALID_ARGUMENT"}' }
+        : { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Hello' } }] }) };
+    }));
+    expect((await call()).text).toBe('{"text":"Hello"}');
+    expect(Object.keys(bodies[1])).toEqual(['model', 'messages']);
   });
   it('forgives quotes and spaces pasted around the key', async () => {
     const f = provider(200, 'Hello');

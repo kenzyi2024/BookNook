@@ -1,7 +1,6 @@
 import LegalLayout from './LegalLayout';
+import { CONTACT_EMAIL } from '../../lib/contact';
 
-// TODO: set the address you want people to reach you at.
-const CONTACT_EMAIL = 'privacy@booknook.app';
 const LAST_UPDATED = 'December 16, 2026';
 
 const H = ({ children }) => (

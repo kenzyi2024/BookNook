@@ -43,7 +43,16 @@ describe('AI function', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     provider(401, 'bad key secret');
     const r = await call();
-    expect(r.status).toBe(502);
+    expect(r.status).toBe(503);
+    expect(r.text).toContain('key was refused');
     expect(r.text).not.toContain('secret');
+    provider(500, 'secret');
+    expect((await call()).status).toBe(502);
+  });
+  it('forgives quotes and spaces pasted around the key', async () => {
+    const f = provider(200, 'Hello');
+    await call({ env: { AI_API_KEY: ' "secret" ' } });
+    expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer secret');
+    expect((await call({ env: { AI_API_KEY: ' "" ' } })).status).toBe(503);
   });
 });

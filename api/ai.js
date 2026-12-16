@@ -70,12 +70,14 @@ export default async function handler(req, res, env = process.env) {
   }
   if (typeof prompt !== 'string' || !prompt.trim()) return send(400, { message: 'A prompt is required.' });
   if (prompt.length > MAX_PROMPT) return send(413, { message: 'That’s too much text for the AI to read at once.' });
-  if (!env.AI_API_KEY) return send(503, { message: 'AI features aren’t set up yet.' });
+  // Keys are often pasted with quotes or a stray space around them.
+  const key = (env.AI_API_KEY || '').trim().replace(/^["']|["']$/g, '').trim();
+  if (!key) return send(503, { message: 'AI features aren’t set up yet.' });
 
   try {
     const response = await fetch(`${env.AI_BASE_URL || 'https://api.groq.com/openai/v1'}/chat/completions`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.AI_API_KEY}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model: env.AI_MODEL || 'openai/gpt-oss-120b',
         messages: [
@@ -89,9 +91,14 @@ export default async function handler(req, res, env = process.env) {
     });
     if (!response.ok) {
       console.error('AI provider answered', response.status);
-      return send(response.status === 429 ? 429 : 502, {
-        message: response.status === 429 ? 'The AI is busy right now. Try again in a little while.' : 'The AI couldn’t answer. Try again shortly.',
-      });
+      // Say which setting is wrong when trying again can't help. Never the provider's own words.
+      const problem = {
+        401: [503, 'AI features aren’t set up correctly: the AI key was refused.'],
+        403: [503, 'AI features aren’t set up correctly: the AI key isn’t allowed to do this.'],
+        404: [503, 'AI features aren’t set up correctly: the AI model wasn’t found.'],
+        429: [429, 'The AI is busy right now. Try again in a little while.'],
+      }[response.status] || [502, 'The AI couldn’t answer. Try again shortly.'];
+      return send(problem[0], { message: problem[1] });
     }
     const text = (await response.json()).choices?.[0]?.message?.content?.trim();
     return text ? send(200, { text }) : send(502, { message: 'The AI didn’t answer. Try again.' });

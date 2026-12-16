@@ -3,7 +3,8 @@ import { Clock, Headphones, Hash, Percent, BookMarked, Plus, Timer } from 'lucid
 import { fmtShortDate, hmsToSeconds, secondsToHms } from '../../lib/format';
 import ReadingTimer from './ReadingTimer';
 import { useToast } from '../ui/ToastProvider';
-import { datesForStatus, filledMessage, formatReadingDate } from '../../lib/readingDates';
+import { filledMessage, formatReadingDate } from '../../lib/readingDates';
+import { statusForPage } from '../../lib/progress';
 
 const MODES = [
   { id: 'page', label: 'Current page', icon: <BookMarked size={15} /> },
@@ -30,24 +31,10 @@ export default function SessionLogger({ book, onUpdate }) {
   const [showTimer, setShowTimer] = useState(false);
   const toast = useToast();
 
-  // Progress moves the status along (reaching the last page finishes the book;
-  // starting an unread one marks it Reading) and fills in an empty start /
-  // finish date with today — never overwriting a date the reader set.
   const withStatus = (updates, newPage) => {
-    let status = null;
-    if (newPage >= total && book.status !== 'read') status = 'read';
-    else if (newPage > 0 && newPage < total && book.status === 'want_to_read') status = 'reading';
-    if (!status) return updates;
-    const { updates: dates, filled } = datesForStatus(book, status);
-    // Logging pages on an unread book means reading started, even if it's
-    // finished in the same sitting.
-    if (status === 'read' && book.status === 'want_to_read' && !book.startedAt && !dates.startedAt) {
-      const started = datesForStatus(book, 'reading');
-      Object.assign(dates, started.updates);
-      filled.unshift(...started.filled);
-    }
+    const { updates: moved, filled } = statusForPage(book, newPage);
     if (filled.length) toast.success(filledMessage(filled));
-    return { ...updates, status, ...dates };
+    return { ...updates, ...moved };
   };
 
   // Quick scrub: move the slider to jump current page (no session recorded).

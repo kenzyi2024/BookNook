@@ -34,3 +34,7 @@ export const monthLabel = (key) => {
   const [y, m] = key.split('-');
   return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString(undefined, { month: 'short' });
 };
+
+// Which light is coming through the nook's window.
+export const timeOfDay = (hour) =>
+  hour < 5 || hour >= 21 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';

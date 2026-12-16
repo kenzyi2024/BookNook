@@ -1,15 +1,14 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { BookOpenCheck, Library, Sparkles, Loader2, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, MoreHorizontal, Wand2, ListOrdered } from 'lucide-react';
+import { Library, Sparkles, Loader2, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, MoreHorizontal, Wand2, ListOrdered } from 'lucide-react';
 import TBRPlanner from './TBRPlanner';
 import { SORT_OPTIONS, sortBooks } from '../../lib/sortBooks';
 import { getGadgetPos, setGadgetPos } from '../../lib/gadgetPos';
 import { SUGGEST_FORMAT } from '../../lib/aiBooks';
 import { fetchRecommendations, filterRecommendations } from '../../lib/recommendations';
-import Shelf from './Shelf';
 import Bookcase from './Bookcase';
+import CoverShelf from './CoverShelf';
 import SuggestionsPanel from './SuggestionsPanel';
 import GadgetModal from './GadgetModal';
-import { ShelfWave1, ShelfWave2 } from './ShelfWaves';
 import { useApi } from '../../hooks/useApi';
 import { useProfile } from '../../context/ProfileContext';
 import { useToast } from '../ui/ToastProvider';
@@ -24,23 +23,44 @@ const FILTERS = [
   { id: 'dnf', label: 'DNF' },
 ];
 
+const VIEW_KEY = 'booknook_shelf_view';
+const VIEWS = [
+  { id: 'covers', label: 'Covers', icon: LayoutGrid },
+  { id: 'spines', label: 'Spines', icon: Library },
+  { id: 'status', label: 'By status', icon: Rows3 },
+];
+
 // Random seed for suggestion variety (module scope keeps it out of render purity checks).
 const makeSeed = () => Math.random().toString(36).slice(2);
 
 // Order + presentation for the separated view
 const STATUS_SHELVES = [
-  { id: 'reading', title: 'Currently Reading', icon: BookOpenCheck },
-  { id: 'want_to_read', title: 'Up Next', icon: Library },
-  { id: 'read', title: 'Finished', icon: Library },
-  { id: 'dnf', title: 'Set Aside', icon: Library },
+  { id: 'reading', title: 'Reading now' },
+  { id: 'want_to_read', title: 'Want to read' },
+  { id: 'read', title: 'Finished' },
+  { id: 'dnf', title: 'Set aside' },
 ];
 
-export default function LibraryView({ books, onSelect, onAddBook, onToggleSample, sampleLoaded, onUpdateBook }) {
+export default function LibraryView({ books, onSelect, onAddBook, onToggleSample, sampleLoaded, onUpdateBook, onPersistCover: persistCover }) {
   const toast = useToast();
   const api = useApi();
   const { profile: user, updateProfile } = useProfile();
   const [filter, setFilter] = useState('all');
-  const [separated, setSeparated] = useState(false);
+  const [view, setViewState] = useState(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) || 'covers';
+    } catch {
+      return 'covers';
+    }
+  });
+  const setView = (v) => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* just for this visit */
+    }
+  };
   const [suggestions, setSuggestions] = useState([]);
   const [loadingType, setLoadingType] = useState(null);
   const [suggestionsType, setSuggestionsType] = useState(null);
@@ -87,11 +107,6 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
   const searched = q
     ? sorted.filter((b) => `${b.title} ${b.author} ${b.genre || ''} ${(b.moods || []).join(' ')}`.toLowerCase().includes(q))
     : sorted;
-
-  // Persist a resolved cover/tint to the DB (best-effort; self-heals existing books).
-  const persistCover = (id, patch) => {
-    api.updateBook(id, patch).catch(() => {});
-  };
 
   // Suggestions already shown this session — avoided on refresh so "refresh"
   // brings genuinely new books. Cleared when the panel is closed.
@@ -172,53 +187,17 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
     </>
   );
 
-  const ToggleBtn = (
-    <button
-      onClick={() => setSeparated((s) => !s)}
-      className="flex items-center gap-2 text-sm font-medium text-stone-600 bg-surface border border-stone-200 rounded-full px-4 py-2 hover:border-brand-300 transition-colors"
-    >
-      {separated ? <LayoutGrid size={15} /> : <Rows3 size={15} />}
-      {separated ? 'One shelf' : 'Separate shelves'}
-    </button>
-  );
+  const statusShelves = STATUS_SHELVES
+    .map((sh) => ({ ...sh, list: books.filter((b) => b.status === sh.id) }))
+    .filter((sh) => sh.list.length);
 
-  // --- Separated view: a shelf per status ---
-  if (separated) {
-    const shelves = STATUS_SHELVES.map((s) => ({ ...s, list: books.filter((b) => b.status === s.id) })).filter((s) => s.list.length);
-    return (
-      <div className="mt-2 mb-20 animate-in fade-in duration-500">
-        <div className="relative z-40 flex justify-end mb-4">{ToggleBtn}</div>
-        {shelves.length === 0 ? (
-          <EmptyLibrary suggestBlock={suggestBlock} onLoadSample={!sampleLoaded ? onToggleSample : undefined} />
-        ) : (
-          <div className="space-y-28">
-            {shelves.map((s, i) => (
-              <Shelf
-                key={s.id}
-                icon={s.icon}
-                title={s.title}
-                subtitle={`${s.list.length} book${s.list.length === 1 ? '' : 's'}`}
-                books={s.list}
-                onSelect={onSelect}
-                onPersistCover={persistCover}
-                wave={i % 2 === 0 ? <ShelfWave1 /> : <ShelfWave2 />}
-                emptyState={null}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // --- Unified view: one shelf + filter chips ---
   return (
     <div className="mt-2 mb-20 animate-in fade-in duration-500" data-pos={posBump}>
       {/* Page title — kept at the very top so it aligns with the other tabs */}
       <div className="relative z-20">
         <PageHeader
           icon={Library}
-          title={filter === 'all' ? 'Your Library' : FILTERS.find((f) => f.id === filter).label}
+          title="Your shelf"
           subtitle={books.length ? `${books.length} book${books.length === 1 ? '' : 's'} on your shelves` : 'Build your shelves'}
           action={
             <Button variant="soft" onClick={() => getSuggestions('history')} disabled={books.length === 0 || loadingType === 'history'}>
@@ -231,7 +210,7 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
       {/* Toolbar — one clean bar: filters + search + sort · view + more */}
       <div className="relative z-40 mb-4 flex flex-wrap items-center gap-2">
         {/* segmented status filters */}
-        <div className="inline-flex bg-surface border border-stone-200 rounded-full p-1">
+        <div className={`max-w-full overflow-x-auto no-scrollbar bg-surface border border-stone-200 rounded-full p-1 ${view === 'status' ? 'hidden' : 'inline-flex'}`}>
           {FILTERS.map((f) => {
             const count = f.id === 'all' ? books.length : books.filter((b) => b.status === f.id).length;
             const active = filter === f.id;
@@ -239,7 +218,7 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
               <button
                 key={f.id}
                 onClick={() => setFilter(f.id)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                className={`px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                   active ? 'bg-brand-500 text-white' : 'text-stone-600 hover:text-brand-600'
                 }`}
               >
@@ -278,23 +257,19 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
 
         {/* right cluster: view mode + overflow */}
         <div className="ml-auto flex items-center gap-2">
-          <div className="inline-flex bg-surface border border-stone-200 rounded-full p-1">
-            <button
-              onClick={() => setSeparated(false)}
-              title="One shelf"
-              aria-label="One shelf"
-              className={`p-1.5 rounded-full transition-colors ${!separated ? 'bg-brand-50 text-brand-600' : 'text-stone-500 hover:text-brand-600'}`}
-            >
-              <Rows3 size={16} />
-            </button>
-            <button
-              onClick={() => setSeparated(true)}
-              title="Group by status"
-              aria-label="Group by status"
-              className={`p-1.5 rounded-full transition-colors ${separated ? 'bg-brand-50 text-brand-600' : 'text-stone-500 hover:text-brand-600'}`}
-            >
-              <LayoutGrid size={16} />
-            </button>
+          <div role="group" aria-label="Shelf view" className="inline-flex bg-surface border border-stone-200 rounded-full p-1">
+            {VIEWS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setView(id)}
+                title={label}
+                aria-label={label}
+                aria-pressed={view === id}
+                className={`p-2 rounded-full transition-colors ${view === id ? 'bg-brand-500 text-white' : 'text-stone-600 hover:text-brand-600'}`}
+              >
+                <Icon size={16} />
+              </button>
+            ))}
           </div>
 
           <div className="relative" ref={menuRef}>
@@ -353,6 +328,20 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
           {query ? `No books match “${query}”.` : 'No books in this filter — try another tab.'}
         </div>
       ) : (
+        view === 'status' && !q ? (
+          <div className="space-y-12">
+            {statusShelves.map((sh) => (
+              <section key={sh.id} aria-label={sh.title}>
+                <h2 className="font-display font-semibold text-2xl text-ink mb-4">
+                  {sh.title} <span className="text-stone-500 font-normal text-lg tabular-nums">{sh.list.length}</span>
+                </h2>
+                <CoverShelf books={sortBooks(sh.list, sort)} onSelect={onSelect} onPersistCover={persistCover} />
+              </section>
+            ))}
+          </div>
+        ) : view !== 'spines' ? (
+          <CoverShelf books={searched} decor={filter === 'all' && !q ? decorPositioned : []} onSelect={onSelect} onPersistCover={persistCover} />
+        ) : (
         <Bookcase
           books={searched}
           decor={filter === 'all' && !q ? decorPositioned : []}
@@ -361,6 +350,7 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
           onPlaceGadget={placeGadget}
           onRemoveGadget={removeGadget}
         />
+        )
       )}
 
       {showGadget && (

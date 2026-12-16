@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { resolveCover, needsPersist, markPersisted } from '../../lib/covers';
+import { useCover } from '../../hooks/useCover';
 import { preloadImage } from '../../lib/imageCache';
 import { formatReadingDate } from '../../lib/readingDates';
 import BookCover from '../ui/BookCover';
@@ -40,24 +40,7 @@ export default function BookSpine({ book, onSelect, onPersistCover, index = 0 })
   const progress = Math.min(100, Math.round((book.currentPage / book.totalPages) * 100) || 0);
   const dot = STATUS_DOT[book.status] || STATUS_DOT.want_to_read;
 
-  // A stored cover wins; otherwise look one up (and backfill it to the DB once).
-  // Derived rather than copied into state, so "Refresh cover" shows up here too.
-  const [resolved, setResolved] = useState('');
-  const coverUrl = book.coverUrl || resolved;
-
-  useEffect(() => {
-    if (book.coverUrl) return;
-    let alive = true;
-    resolveCover(book.title, book.author, '').then((r) => {
-      if (!alive || !r.coverUrl) return;
-      setResolved(r.coverUrl);
-      if (onPersistCover && needsPersist(book._id)) {
-        markPersisted(book._id);
-        onPersistCover(book._id, { coverUrl: r.coverUrl });
-      }
-    });
-    return () => { alive = false; };
-  }, [book._id, book.title, book.author, book.coverUrl, onPersistCover]);
+  const coverUrl = useCover(book, onPersistCover);
 
   // Warm the hover card's cover once the spine is on (or near) screen, so the
   // card shows a finished cover the first time it opens — without downloading

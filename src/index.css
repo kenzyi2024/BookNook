@@ -45,6 +45,33 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The nook illustration, drawn from the chosen theme. The spine shades stay the
+   same in light and dark, so the furniture keeps its color at night. */
+:root {
+  --nook-wall: color-mix(in oklab, var(--color-brand-200) 62%, var(--color-paper));
+  --nook-floor: color-mix(in oklab, var(--color-brand-400) 62%, var(--color-brand-200));
+  --nook-trim: var(--color-paper);
+  --nook-rug: var(--color-brand-700);
+  --nook-chair: var(--color-brand-600);
+  --nook-chair-soft: var(--color-brand-500);
+  --nook-shade: var(--color-brand-50);
+  --nook-ink: var(--color-brand-900);
+  --nook-cat: #3a302b;
+}
+.dark {
+  --nook-wall: color-mix(in oklab, var(--spine-4) 55%, #140d0a);
+  --nook-floor: color-mix(in oklab, var(--spine-5) 45%, #0d0806);
+  --nook-trim: color-mix(in oklab, var(--spine-6) 45%, #2a1d16);
+  --nook-rug: color-mix(in oklab, var(--spine-3) 70%, #140d0a);
+  --nook-chair: var(--spine-3);
+  --nook-chair-soft: var(--spine-2);
+  --nook-shade: var(--spine-6);
+  --nook-ink: #0d0806;
+  --nook-cat: #17110f;
+}
+.bn-cat { animation: bn-breathe 5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+@keyframes bn-breathe { 50% { transform: scaleY(1.035); } }
+
 body {
   margin: 0;
   background-color: var(--color-paper);
@@ -272,4 +299,30 @@ body {
   color: #ECDFCA;
   background-image: radial-gradient(120% 80% at 15% 0%, rgba(224, 145, 47, 0.08), transparent 45%);
   box-shadow: inset 0 0 50px rgba(224, 145, 47, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* A book standing face-out: a hard-edged object with a hinge, lifted on hover. */
+.bn-book {
+  border-radius: 3px;
+  box-shadow: 0 1px 1px rgb(45 25 10 / 0.35), 0 6px 10px -3px rgb(45 25 10 / 0.35);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms;
+}
+.bn-book::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 1.5%, rgb(0 0 0 / 0.16) 3.5% 5%, transparent 8%);
+}
+@media (hover: hover) {
+  .bn-book:hover { transform: translateY(-5px); box-shadow: 0 1px 1px rgb(45 25 10 / 0.35), 0 14px 18px -6px rgb(45 25 10 / 0.4); }
+}
+
+/* The wooden ledge under a row of face-out books. */
+.bn-ledge {
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(var(--spine-1), var(--spine-2) 22%, var(--spine-3) 24%, var(--spine-4));
+  box-shadow: 0 8px 12px -5px rgb(45 25 10 / 0.35);
 }

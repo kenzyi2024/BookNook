@@ -38,9 +38,9 @@ export default function AmbientPlayer() {
   };
 
   return (
-    <div className="fixed bottom-20 sm:bottom-5 right-4 sm:right-5 mb-[env(safe-area-inset-bottom)] z-40 flex flex-col items-end gap-3">
+    <div className="relative">
       {open && (
-        <div className="w-56 bg-surface border border-stone-200 rounded-2xl shadow-xl p-3 animate-in fade-in slide-in-from-bottom-2">
+        <div className="absolute right-0 top-full mt-2 z-50 w-60 bg-surface border border-stone-200 rounded-2xl shadow-xl p-3 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center justify-between mb-2 px-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Ambience</span>
             {current && (
@@ -79,9 +79,9 @@ export default function AmbientPlayer() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="Ambient sounds"
-        className={`w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-colors ${current ? 'bg-brand-500 text-white' : 'bg-surface border border-stone-200 text-stone-500 hover:text-brand-600'}`}
+        className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${current ? 'bg-brand-500 text-white' : 'border border-stone-300 text-stone-600 hover:text-brand-700'}`}
       >
-        {open ? <X size={20} /> : <Music4 size={20} className={current ? 'animate-pulse' : ''} />}
+        {open ? <X size={18} /> : <Music4 size={18} className={current ? 'animate-pulse' : ''} />}
       </button>
     </div>
   );

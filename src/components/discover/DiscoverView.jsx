@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Sparkles, Search, Plus, Check, Compass, Loader2, X, ChevronDown, RefreshCw } from 'lucide-react';
+import { Sparkles, Search, Plus, Check, Loader2, X, ChevronDown, RefreshCw } from 'lucide-react';
 import { useApi } from '../../hooks/useApi';
 import { useToast } from '../ui/ToastProvider';
 import { resolveCover } from '../../lib/covers';
@@ -11,7 +11,6 @@ import { preloadImage } from '../../lib/imageCache';
 import BookLoader from '../ui/BookLoader';
 import Button from '../ui/Button';
 import Chip from '../ui/Chip';
-import PageHeader from '../ui/PageHeader';
 import BookCover from '../ui/BookCover';
 
 // Module scope keeps the impure call out of render-purity checks.
@@ -261,12 +260,7 @@ export default function DiscoverView({ books, onAdd }) {
 
   return (
     <div className="mt-2 mb-20 animate-in fade-in duration-500">
-      <PageHeader
-        icon={Compass}
-        title="Discover"
-        subtitle="Tell me what you're in the mood for and I'll find books to explore."
-      />
-
+      <p className="text-stone-600 mb-4 max-w-2xl mx-auto">Describe a mood, a story you loved, or the kind of evening you want. Nothing already on your shelf comes back.</p>
       {/* Prompt */}
       <form
         onSubmit={(e) => { e.preventDefault(); search(); }}

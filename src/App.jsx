@@ -2,19 +2,18 @@ import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react
 
 import Navbar from './components/layout/Navbar';
 import Welcome from './components/account/Welcome';
-import LibraryView from './components/library/LibraryView';
-import AmbientPlayer from './components/ambient/AmbientPlayer';
+import HomeView from './components/home/HomeView';
 import DustMotes from './components/ambient/DustMotes';
 import BookLoader from './components/ui/BookLoader';
 import AiPermission from './components/ui/AiPermission';
 import BackupReminder from './components/ui/BackupReminder';
 import { dueReflections, currentPrompt } from './lib/reflections';
-import { Feather, X } from 'lucide-react';
 
 // Split the secondary tabs, book detail, and modals out of the initial bundle —
-// the Library view is the default landing tab, so the rest load on first use.
+// the nook is the default landing tab, so the rest load on first use.
 const MetricsView = lazy(() => import('./components/metrics/MetricsView'));
-const DiscoverView = lazy(() => import('./components/discover/DiscoverView'));
+const LibraryView = lazy(() => import('./components/library/LibraryView'));
+const CompanionView = lazy(() => import('./components/companion/CompanionView'));
 const CommonplaceBook = lazy(() => import('./components/quotes/CommonplaceBook'));
 const ReflectionsPanel = lazy(() => import('./components/reflections/ReflectionsPanel'));
 const BookDetailView = lazy(() => import('./components/book/BookDetailView'));
@@ -42,7 +41,8 @@ export default function App() {
   const [books, setBooks] = useState([]);
   const [booksLoaded, setBooksLoaded] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
-  const [activeTab, setActiveTab] = useState('library');
+  const [activeTab, setActiveTab] = useState('home');
+  const [opening, setOpening] = useState(null); // a chat another screen asked for
   // The open book is looked up from `books` by id, so it always reflects the
   // latest saved/optimistic state (and closes itself if the book disappears).
   const [selectedId, setSelectedId] = useState(null);
@@ -79,9 +79,9 @@ export default function App() {
   // Tabs and open books are browser history entries, so the phone's back
   // button or swipe returns to the previous screen instead of leaving the app.
   useEffect(() => {
-    window.history.replaceState({ tab: 'library', book: null }, '');
+    window.history.replaceState({ tab: 'home', book: null }, '');
     const onPop = (e) => {
-      setActiveTab(e.state?.tab || 'library');
+      setActiveTab(e.state?.tab || 'home');
       setSelectedId(e.state?.book || null);
     };
     window.addEventListener('popstate', onPop);
@@ -94,8 +94,17 @@ export default function App() {
     setSelectedId(book);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
-  const goTo = useCallback((tab) => show(tab, null), [show]);
+  const goTo = useCallback((tab) => { setOpening(null); show(tab, null); }, [show]);
   const openBook = useCallback((book) => book && show(activeTab, book._id), [show, activeTab]);
+  // Start a companion chat from elsewhere: about a book, with a question, or to find one.
+  const ask = (book, mode = 'talk', question = '') => {
+    setOpening((prev) => ({ book, mode, question, id: (prev?.id || 0) + 1 }));
+    show('companion', null);
+  };
+  const persistCover = useCallback((id, patch) => {
+    setBooks((prev) => prev.map((b) => (b._id === id ? { ...b, ...patch } : b)));
+    api.updateBook(id, patch).catch(() => {});
+  }, [api]);
   const closeBook = () => window.history.back();
 
   const handleAddBook = async (newBook) => {
@@ -254,7 +263,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-paper text-ink font-sans selection:bg-brand-200">
       <DustMotes />
-      <AmbientPlayer />
       <Navbar
         activeTab={activeTab}
         onTab={goTo}
@@ -271,33 +279,8 @@ export default function App() {
         sampleBusy={sampleBusy}
       />
 
-      <main className="max-w-6xl mx-auto p-4 sm:p-6 pb-32 sm:pb-24">
-        {!selectedBook && activeTab === 'library' && <BackupReminder books={books} onOpen={() => setShowAccount(true)} />}
-        {!selectedBook && !hideReflections && dueList.length > 0 && (
-          <div className="w-full mb-6 flex items-center gap-4 rounded-3xl border border-brand-100 bg-gradient-to-r from-brand-50 to-surface p-4 sm:p-5 shadow-sm">
-            <button onClick={openReflect} className="flex items-center gap-4 text-left flex-1 min-w-0">
-              <span className="w-12 h-12 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-sm shrink-0">
-                <Feather size={22} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display font-semibold text-ink text-lg">A moment to reflect</span>
-                <span className="block text-sm text-stone-500">
-                  {dueList.length} book{dueList.length === 1 ? '' : 's'} to revisit — recall a little, and it sticks.
-                </span>
-              </span>
-              <span className="hidden sm:inline text-sm font-semibold text-brand-700 shrink-0">Reflect now →</span>
-            </button>
-            <button
-              onClick={() => { setHideReflections(true); toast.success('Reflection reminders hidden. Turn them back on in Account & appearance, or open any book’s Reflections tab.'); }}
-              aria-label="Hide reflection reminders from home"
-              title="Hide from home"
-              className="shrink-0 p-2 rounded-full text-stone-400 hover:text-ink hover:bg-stone-100 transition-colors"
-            >
-              <X size={18} />
-            </button>
-          </div>
-        )}
-
+      <main className="max-w-6xl mx-auto p-4 sm:p-6 pb-32 md:pb-20">
+        {!selectedBook && activeTab === 'home' && <BackupReminder books={books} onOpen={() => setShowAccount(true)} />}
         <Suspense fallback={<div className="py-20 flex justify-center"><BookLoader /></div>}>
           {selectedBook ? (
             <BookDetailView
@@ -309,6 +292,21 @@ export default function App() {
               onDelete={handleDeleteBook}
               onReflect={() => openReflectForBook(selectedBook)}
               onOpenBook={openBook}
+              onAsk={ask}
+            />
+          ) : activeTab === 'home' ? (
+            <HomeView
+              books={books}
+              dueCount={hideReflections ? 0 : dueList.length}
+              onReflect={openReflect}
+              onHideReflect={() => { setHideReflections(true); toast.success('Reflection reminders hidden. Turn them back on in Account & appearance.'); }}
+              onOpen={openBook}
+              onUpdateBook={handleUpdateBook}
+              onPersistCover={persistCover}
+              onAdd={() => setShowAddModal(true)}
+              onLoadSample={toggleSample}
+              onTab={goTo}
+              onAsk={ask}
             />
           ) : activeTab === 'library' ? (
             <LibraryView
@@ -318,13 +316,14 @@ export default function App() {
               onToggleSample={toggleSample}
               sampleLoaded={sampleLoaded}
               onUpdateBook={handleUpdateBook}
+              onPersistCover={persistCover}
             />
-          ) : activeTab === 'discover' ? (
-            <DiscoverView books={books} onAdd={handleAddBook} />
+          ) : activeTab === 'companion' ? (
+            <CompanionView key={opening?.id || 0} books={books} onAdd={handleAddBook} opening={opening} />
           ) : activeTab === 'quotes' ? (
             <CommonplaceBook books={books} onSelect={openBook} onUpdateBook={handleUpdateBook} />
           ) : (
-            <MetricsView books={books} />
+            <MetricsView books={books} onOpen={openBook} />
           )}
         </Suspense>
       </main>

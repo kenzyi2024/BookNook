@@ -104,7 +104,7 @@ export default function CommonplaceBook({ books, onSelect, onUpdateBook }) {
     <div className="mt-2 mb-20 animate-in fade-in duration-500">
       <PageHeader
         icon={Quote}
-        title="Commonplace Book"
+        title="Your journal"
         subtitle="The lines you loved and the thoughts you kept, all in one place"
       />
 

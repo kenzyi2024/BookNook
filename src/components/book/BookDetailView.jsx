@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, BookOpen, Edit3, Sparkles, Share2, Headphones, RefreshCw, MoreHorizontal, Trash2, Feather, Users, Eye } from 'lucide-react';
+import { ArrowLeft, BookOpen, Edit3, Sparkles, Share2, Headphones, RefreshCw, MoreHorizontal, Trash2, Feather, Users, Eye, MessageCircle } from 'lucide-react';
 import StarRating from '../ui/StarRating';
 import ReflectionsHistory from '../reflections/ReflectionsHistory';
 import CharacterMap from './CharacterMap';
@@ -27,7 +27,7 @@ import { useToast } from '../ui/ToastProvider';
  * Full-page view for one book: cover, metadata, status/rating controls, and the
  * Progress / Notes / AI tabs, plus a shareable finish card.
  */
-export default function BookDetailView({ book, books = [], onUpdate, onBack, onDelete, onReflect, onOpenBook }) {
+export default function BookDetailView({ book, books = [], onUpdate, onBack, onDelete, onReflect, onOpenBook, onAsk }) {
   const [activeSubTab, setActiveSubTab] = useState('progress');
   const [ratingInput, setRatingInput] = useState(book.rating ? String(book.rating) : '');
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -113,7 +113,7 @@ export default function BookDetailView({ book, books = [], onUpdate, onBack, onD
     <div className="max-w-4xl mx-auto mt-2 animate-in fade-in zoom-in-95 duration-300">
       <div className="flex justify-between items-center mb-6">
         <button onClick={onBack} className="flex items-center gap-2 text-stone-500 hover:text-brand-600 transition-colors font-medium text-sm">
-          <ArrowLeft size={16} /> Back to Library
+          <ArrowLeft size={16} /> Back
         </button>
         <div className="relative" ref={menuRef}>
           <button
@@ -183,6 +183,12 @@ export default function BookDetailView({ book, books = [], onUpdate, onBack, onD
                 <option key={g} value={g}>{g}</option>
               ))}
             </select>
+            <button
+              onClick={() => onAsk(book)}
+              className="flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full bg-brand-500 text-white hover:bg-brand-600 transition-colors"
+            >
+              <MessageCircle size={15} /> Talk about it
+            </button>
             {book.status === 'read' && (
               <button
                 onClick={() => setShareOpen(true)}

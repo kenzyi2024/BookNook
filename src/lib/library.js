@@ -11,7 +11,7 @@ import { mergeLibraries } from './libraryFile';
 
 const DB_NAME = 'booknook-library';
 const BOOKS = 'books';
-const META = 'meta'; // 'profile', 'lastBackupAt', 'beforeImport'
+const META = 'meta'; // 'profile', 'chat', 'lastBackupAt', 'beforeImport'
 
 // Looking up a cover isn't the reader changing a book, so it doesn't count as
 // a newer version when two devices are merged.
@@ -132,6 +132,10 @@ export const library = {
       await ask(meta.put(next, 'profile'));
       return next;
     }),
+
+  /** The companion chat: { messages, bookId }. Kept on this device like everything else. */
+  chat: () => transact('readonly', async (_, meta) => (await ask(meta.get('chat'))) || { messages: [], bookId: null }),
+  saveChat: (chat) => transact('readwrite', (_, meta) => ask(meta.put(chat, 'chat'))),
 
   lastBackupAt: () => transact('readonly', async (_, meta) => (await ask(meta.get('lastBackupAt'))) || null),
   markBackedUp: () => transact('readwrite', (_, meta) => ask(meta.put(new Date().toISOString(), 'lastBackupAt'))),

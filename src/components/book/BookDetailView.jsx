@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Feather, MessageCircle, MoreHorizontal, RefreshCw, Share2, Timer, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Feather, MessageCircle, RefreshCw, Share2, Timer, Trash2 } from 'lucide-react';
 import BookCover from '../ui/BookCover';
 import Button from '../ui/Button';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import MoreMenu from '../ui/MoreMenu';
 import StarRating from '../ui/StarRating';
 import Tabs from '../ui/Tabs';
 import { useToast } from '../ui/ToastProvider';
@@ -203,20 +204,8 @@ function Reading({ book, onUpdate, talk }) {
 
 function Menu({ book, onUpdate, onDelete }) {
   const toast = useToast();
-  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', away);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
-
   const newCover = async () => {
-    setOpen(false);
     setBusy(true);
     try {
       const { coverUrl } = await refreshCover(book.title, book.author);
@@ -228,18 +217,13 @@ function Menu({ book, onUpdate, onDelete }) {
       setBusy(false);
     }
   };
-  const item = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-stone-100';
   return (
-    <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(!open)} aria-label="More options" aria-expanded={open} className="p-2.5 -mr-2.5 rounded-full text-stone-600 hover:text-ink">
-        <MoreHorizontal size={20} />
-      </button>
-      {open && (
-        <div className="absolute right-0 mt-1 w-52 bg-surface border border-stone-200 rounded-2xl shadow-xl p-1.5 z-50">
-          <button onClick={newCover} disabled={busy} className={`${item} text-stone-700`}><RefreshCw size={16} /> Find a new cover</button>
-          <button onClick={() => { setOpen(false); onDelete(); }} className={`${item} text-status-dnf`}><Trash2 size={16} /> Delete book</button>
-        </div>
-      )}
-    </div>
+    <MoreMenu
+      className="-mr-2.5"
+      items={[
+        { label: 'Find a new cover', icon: RefreshCw, onClick: newCover, disabled: busy },
+        { label: 'Delete book', icon: Trash2, onClick: onDelete, danger: true },
+      ]}
+    />
   );
 }

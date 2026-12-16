@@ -1,39 +1,39 @@
-/**
- * Export a reader's annotations (quotes + their notes/tags) to Markdown.
- */
+/** Save everything the reader has written as a Markdown file any notes app can open. */
+import { questionFor } from './reflections';
+import { formatReadingDate, toDateKey } from './readingDates';
 
-/** Build a Markdown string from the given books' annotations. */
-export function annotationsToMarkdown(books, { title = 'BookNook Highlights' } = {}) {
-  const lines = [`# ${title}`, ''];
-  let any = false;
+const quoted = (text) => text.split('\n').map((line) => `> ${line}`);
+const on = (date) => (Date.parse(date) > 0 ? formatReadingDate(toDateKey(date)) : 'No date');
 
-  books.forEach((book) => {
-    const quotes = (book.quotes || []).filter((q) => q && q.text);
-    if (!quotes.length) return;
-    any = true;
-    lines.push(`## ${book.title}${book.author ? ` — ${book.author}` : ''}`, '');
-    quotes.forEach((q) => {
-      q.text.split('\n').forEach((ln) => lines.push(`> ${ln}`));
-      const meta = [];
-      if (q.page) meta.push(`p.${q.page}`);
-      (q.tags || []).forEach((t) => meta.push(`#${t}`));
-      if (meta.length) lines.push(`> — *${meta.join(' · ')}*`);
-      if (q.note) lines.push('', q.note);
-      lines.push('');
-    });
-  });
-
-  if (!any) lines.push('_No highlights saved yet._', '');
+/** Quotes, thoughts, reflections and running notes, book by book. */
+export function journalToMarkdown(books) {
+  const lines = ['# My reading journal', ''];
+  for (const book of books) {
+    const part = [];
+    for (const q of (book.quotes || []).filter((x) => x?.text)) {
+      part.push(...quoted(q.text));
+      const meta = [q.page ? `p.${q.page}` : '', ...(q.tags || []).map((t) => `#${t}`)].filter(Boolean).join(' · ');
+      if (meta) part.push(`> — *${meta}*`);
+      if (q.note) part.push('', q.note);
+      part.push('');
+    }
+    for (const e of (book.journalEntries || []).filter((x) => x?.text)) part.push(`### ${on(e.date)}`, '', e.text, '');
+    for (const a of (book.reflection?.answers || []).filter((x) => x?.text)) {
+      part.push(`### ${on(a.date)}`, '', ...questionFor(book, a).split('\n').map((l) => (l ? `*${l}*` : '')), '', a.text, '');
+      for (const f of a.followUps || []) part.push(`*Later, ${on(f.date)}:* ${f.text}`, '');
+    }
+    if (book.notes?.trim()) part.push('### Running note', '', book.notes.trim(), '');
+    if (part.length) lines.push(`## ${book.title}${book.author ? ` — ${book.author}` : ''}`, '', ...part);
+  }
+  if (lines.length === 2) lines.push('_Nothing written yet._', '');
   return lines.join('\n');
 }
 
-/** Trigger a browser download of a Markdown file. */
-export function downloadMarkdown(md, filename = 'booknook-highlights.md') {
-  const blob = new Blob([md], { type: 'text/markdown' });
-  const url = URL.createObjectURL(blob);
+export function downloadMarkdown(md, filename) {
+  const url = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }

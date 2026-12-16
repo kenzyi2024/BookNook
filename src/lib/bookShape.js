@@ -45,13 +45,13 @@ const shape = {
     object({ date: entryDate, endPage: number(), pagesRead: number(), percent: number(), minutes: number(), format: text('page') })
   ),
   journalEntries: list(object({ date: entryDate, text: text() })),
-  quotes: list(object({ page: number(), text: text(), note: text(), tags: list(text()), color: text() })),
+  quotes: list(object({ date, page: number(), text: text(), note: text(), tags: list(text()), color: text() })),
   seminarChat: list(object({ role: oneOf(['user', 'ai'], 'user'), content: text() })),
   reflection: object({
     stage: number(),
     dueAt: date,
     answers: list(
-      object({ stage: number(), text: text(), date: entryDate, followUps: list(object({ text: text(), date: entryDate })) })
+      object({ stage: number(), prompt: text(), text: text(), date: entryDate, followUps: list(object({ text: text(), date: entryDate })) })
     ),
   }),
   characters: list(object({ id: text(), name: text(), role: text(), note: text(), x: number(null), y: number(null) })),

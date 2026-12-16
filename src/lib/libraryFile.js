@@ -40,11 +40,14 @@ export function parseLibrary(text) {
   };
 }
 
-// What makes two list items "the same" when both devices have them.
+// What makes two list items "the same" when both devices have them. The moment
+// something was written identifies it, so an entry edited on one device replaces
+// the other's copy. Undated ones can only be told apart by what they say.
+const written = (x, otherwise) => (Date.parse(x.date) > 0 ? x.date : otherwise);
 const LIST_KEYS = {
   sessions: (s) => `${s.date}|${s.endPage}`,
-  journalEntries: (e) => `${e.date}|${e.text}`,
-  quotes: (q) => `${q.page}|${q.text}`,
+  journalEntries: (e) => written(e, e.text),
+  quotes: (q) => written(q, `${q.page}|${q.text}`),
 };
 
 function mergeBook(mine, theirs) {

@@ -3,7 +3,7 @@ import { isDue, nextDueAt } from '../../lib/reflections';
 import { fmtDate } from '../../lib/format';
 import Section from '../ui/Section';
 import Button from '../ui/Button';
-import ReflectionCard from './ReflectionCard';
+import { Reflection } from '../journal/Entries';
 
 /**
  * A book's reflections: the questions asked over time, the answers, and any
@@ -22,9 +22,9 @@ export default function ReflectionsHistory({ book, onUpdate, onReflect }) {
       lead={ready ? 'There’s a question waiting about this book.' : next ? `The next question comes on ${fmtDate(next)}.` : undefined}
     >
       {ready && onReflect && <Button onClick={onReflect} className="mb-5"><Feather size={15} /> Reflect now</Button>}
-      <div className="space-y-4">
+      <div className="space-y-8">
         {answers.map(({ answer, index }) => (
-          <ReflectionCard key={index} book={book} answer={answer} index={index} onUpdate={(reflection) => onUpdate({ reflection })} />
+          <Reflection key={index} book={book} item={answer} index={index} onUpdate={onUpdate} source={<span className="text-sm text-stone-600">{fmtDate(answer.date)}</span>} />
         ))}
       </div>
     </Section>

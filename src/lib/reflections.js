@@ -7,7 +7,7 @@
  * what makes it stick — the testing effect + the spacing effect.
  *
  * State lives in a single `reflection` field on each book:
- *   { stage, dueAt, answers: [{ stage, text, date }] }
+ *   { stage, dueAt, answers: [{ stage, prompt, text, date, followUps }] }
  * It's created lazily the first time a reader answers, so nothing needs seeding.
  */
 import { readingDate } from './readingDates';
@@ -112,7 +112,7 @@ export function buildPool(book) {
   if ((book.aiAnalysis || '').trim()) {
     const themes = extractThemes(book.aiAnalysis);
     if (themes.length) {
-      pool.push({ kind: 'theme', prompt: `In your Analysis Kit for “${t}” you flagged these themes:\n\n${themes.map((x) => `• ${x}`).join('\n')}\n\nWhich one resonates most with you now — and where did you feel it in the story?` });
+      pool.push({ kind: 'theme', prompt: `These themes run through “${t}”:\n\n${themes.map((x) => `• ${x}`).join('\n')}\n\nWhich one stays with you most now, and where did you feel it in the story?` });
     } else {
       pool.push({ kind: 'theme', prompt: `Looking back at “${t},” what do you think it was really about — and what in the story makes you say so?` });
     }
@@ -134,6 +134,12 @@ export function promptForStage(book, stage) {
   if (!pool.length) return null;
   return pool[stage % pool.length];
 }
+
+/**
+ * The question an answer was given to. Answers keep their question, because the
+ * pool changes with the book's notes; ones saved before that get the best guess.
+ */
+export const questionFor = (book, answer) => answer.prompt || promptForStage(book, answer.stage)?.prompt || '';
 
 function stageOf(book) {
   return book.reflection?.stage || 0;
@@ -196,7 +202,7 @@ export function answerReflection(book, text) {
     dueAt: new Date(Date.now() + interval * DAY).toISOString(),
     answers: [
       ...(book.reflection?.answers || []),
-      { stage, text: text.trim(), date: new Date().toISOString() },
+      { stage, prompt: currentPrompt(book)?.prompt || '', text: text.trim(), date: new Date().toISOString() },
     ],
   };
 }

@@ -343,3 +343,46 @@ body {
     var(--color-surface);
   box-shadow: 0 1px 1px rgb(45 25 10 / 0.18), 0 8px 16px -8px rgb(45 25 10 / 0.25);
 }
+
+/* The diary continues the same paper: a margin line at the same place, with the
+   day written in the margin. */
+.bn-margin { background: linear-gradient(90deg, transparent 2.5rem, color-mix(in oklab, var(--color-status-dnf) 45%, transparent) 2.5rem calc(2.5rem + 1px), transparent 0); }
+.bn-margin-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+@media (min-width: 40rem) { .bn-margin-row { column-gap: 1.25rem; } }
+
+/* Entries strung along one thread. */
+.bn-thread > li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.bn-thread > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-brand-500);
+}
+.bn-thread > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.375rem - 1px);
+  top: 1.3rem;
+  bottom: -2.05rem;
+  width: 2px;
+  background: var(--color-brand-300);
+}
+
+/* Writing inside the diary: its margin line is already there. */
+.bn-margin .bn-page {
+  padding-left: 1rem;
+  background:
+    repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--rule) calc(2rem - 1px) 2rem) 0 0.25rem local,
+    var(--color-surface);
+}

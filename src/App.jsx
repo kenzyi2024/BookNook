@@ -14,7 +14,7 @@ import { dueReflections, currentPrompt } from './lib/reflections';
 const MetricsView = lazy(() => import('./components/metrics/MetricsView'));
 const LibraryView = lazy(() => import('./components/library/LibraryView'));
 const CompanionView = lazy(() => import('./components/companion/CompanionView'));
-const CommonplaceBook = lazy(() => import('./components/quotes/CommonplaceBook'));
+const Journal = lazy(() => import('./components/journal/Journal'));
 const ReflectionsPanel = lazy(() => import('./components/reflections/ReflectionsPanel'));
 const BookDetailView = lazy(() => import('./components/book/BookDetailView'));
 const AddBook = lazy(() => import('./components/add/AddBook'));
@@ -336,7 +336,15 @@ export default function App() {
           ) : activeTab === 'companion' ? (
             <CompanionView key={opening?.id || 0} books={books} onAdd={handleAddBook} opening={opening} />
           ) : activeTab === 'quotes' ? (
-            <CommonplaceBook books={books} onSelect={openBook} onUpdateBook={handleUpdateBook} />
+            <Journal
+              books={books}
+              dueCount={hideReflections ? 0 : dueList.length}
+              onReflect={openReflect}
+              onSelect={openBook}
+              onUpdateBook={handleUpdateBook}
+              onAdd={openAdd}
+              onAsk={ask}
+            />
           ) : (
             <MetricsView books={books} onOpen={openBook} />
           )}

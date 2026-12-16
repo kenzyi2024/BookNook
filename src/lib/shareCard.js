@@ -1,6 +1,7 @@
 /**
- * Draws the picture a reader shares: their book standing on a ledge, or a quote
- * or an answer on a ruled page, in the app's own colors and type.
+ * Draws the picture a reader shares: their book standing on a ledge, a quote or
+ * an answer on a ruled page, or a year of books on shelves, in the app's own
+ * colors and type.
  */
 import { THEMES, DEFAULT_THEME, mix } from './themes';
 import { highlight } from './highlights';
@@ -226,6 +227,62 @@ function drawBookCard(ctx, c, H, { book, cover, logo }) {
   return { cut: title.cut };
 }
 
+/** The arrangement of `n` covers on ledges that lets them stand tallest. */
+export function shelveCovers(n, width, height) {
+  let best = { rows: 1, perRow: n, h: 0 };
+  for (let rows = 1; rows <= Math.min(n, 6); rows++) {
+    const perRow = Math.ceil(n / rows);
+    const h = Math.min(height / rows - 62, ((width - (perRow - 1) * 18) / perRow) * 1.5, 470);
+    if (h > best.h) best = { rows, perRow, h };
+  }
+  return best;
+}
+
+export const MOST_COVERS = 40;
+
+/** The whole year on shelves. `covers` are images (or null) matching `year.finished`. */
+function drawYearCard(ctx, c, H, { year, covers, logo, favorite }) {
+  const { finished } = year;
+  const n = Math.min(finished.length, MOST_COVERS);
+  const first = finished.length - n; // the latest ones, if they don't all fit
+  ctx.textAlign = 'center';
+  ctx.fillStyle = c.ink;
+  ctx.font = `600 96px ${DISPLAY}`;
+  const top = H > 1500 ? 200 : 100;
+  ctx.fillText(`My ${year.year} in books`, WIDTH / 2, top + 70);
+
+  const foot = H - 330;
+  const start = top + 130;
+  const { rows, perRow, h } = shelveCovers(n, WIDTH - 180, foot - start);
+  const w = (h * 2) / 3;
+  const used = rows * (h + 62);
+  let y = start + (foot - start - used) / 2 + h + 10;
+  for (let r = 0; r < rows; r++) {
+    const count = Math.min(perRow, n - r * perRow);
+    drawLedge(ctx, c, y);
+    let x = (WIDTH - (count * w + (count - 1) * 18)) / 2;
+    for (let i = 0; i < count; i++) {
+      const k = first + r * perRow + i;
+      drawBook(ctx, { ...c, cover: c.wood[k % 4] }, finished[k], covers[k], x, y, h);
+      x += w + 18;
+    }
+    y += h + 62;
+  }
+
+  const num = (v) => v.toLocaleString();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = c.ink;
+  ctx.font = `600 52px ${DISPLAY}`;
+  ctx.fillText(`${num(finished.length)} book${finished.length === 1 ? '' : 's'}, ${num(year.pages)} pages`, WIDTH / 2, H - 236);
+  if (favorite) {
+    ctx.fillStyle = c.soft;
+    const t = fit(ctx, `Favorite: ${favorite}`, { width: WIDTH - 200, height: 50, sizes: [36, 32], leading: 1.2, font: (s) => `500 ${s}px ${TEXT}` });
+    ctx.fillText(t.lines[0], WIDTH / 2, H - 178);
+  }
+  drawLogo(ctx, c, logo, WIDTH / 2, H - 52, 78);
+  return { cut: false };
+}
+
 function drawPageCard(ctx, c, H, { book, cover, logo, text, question, color, page }) {
   const ledge = H - 190;
   const small = H > 1500 ? 300 : 225;
@@ -307,7 +364,8 @@ function drawPageCard(ctx, c, H, { book, cover, logo, text, question, color, pag
 
 /**
  * Draw one picture. `card` is { kind: 'book' | 'quote' | 'reflection', book,
- * cover?, logo?, text?, question?, color?, page? }. Returns { cut: true } if the
+ * cover?, logo?, text?, question?, color?, page? }, or { kind: 'year', year,
+ * covers, logo, favorite? }. Returns { cut: true } if the
  * words didn't all fit.
  */
 export function drawShareCard(ctx, card, { theme, night = false, shape = 'post' }) {
@@ -316,7 +374,8 @@ export function drawShareCard(ctx, card, { theme, night = false, shape = 'post' 
   ctx.save();
   ctx.textBaseline = 'alphabetic';
   drawWall(ctx, c, H);
-  const result = card.kind === 'book' ? drawBookCard(ctx, c, H, card) : drawPageCard(ctx, c, H, card);
+  const draw = { book: drawBookCard, year: drawYearCard }[card.kind] || drawPageCard;
+  const result = draw(ctx, c, H, card);
   ctx.restore();
   return result;
 }

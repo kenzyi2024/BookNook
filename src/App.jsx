@@ -346,7 +346,7 @@ export default function App() {
               onAsk={ask}
             />
           ) : (
-            <MetricsView books={books} onOpen={openBook} />
+            <MetricsView books={books} onOpen={openBook} onAsk={ask} />
           )}
         </Suspense>
       </main>

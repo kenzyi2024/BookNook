@@ -24,6 +24,7 @@ export default function BookCover({
   showTitle = true,
   titleClass = 'text-[10px]',
   priority = 'auto',
+  style,
 }) {
   const url = book?.coverUrl || '';
   // Load state is tracked per URL, so a new cover (e.g. "Refresh cover") starts
@@ -47,7 +48,7 @@ export default function BookCover({
   return (
     <div
       className={`relative overflow-hidden ${rounded} ${tintClass} ${className}`}
-      style={shade ? { backgroundColor: shade } : undefined}
+      style={shade ? { ...style, backgroundColor: shade } : style}
     >
       {/* Branded placeholder — a spine sliver + the title, so it reads as a cover. */}
       <div className={`absolute inset-0 ${fade} ${placeholderVisible ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!placeholderVisible}>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import WrappedView from './WrappedView';
+import YearInBooks from './YearInBooks';
 import Milestones from './Milestones';
 import ReadingCalendar from './ReadingCalendar';
 import { Columns, Rows } from './charts';
@@ -8,25 +8,26 @@ import PageHeader from '../ui/PageHeader';
 import Section from '../ui/Section';
 import Button from '../ui/Button';
 import { readingStats, finishedYears } from '../../lib/stats';
+import { pileCm } from '../../lib/yearInBooks';
 
 const num = (n) => n.toLocaleString();
 
 /** The reader's year, told in a sentence and then in charts you can open. */
-export default function MetricsView({ books, onOpen }) {
+export default function MetricsView({ books, onOpen, onAsk }) {
   const [now] = useState(() => new Date());
   const years = useMemo(() => finishedYears(books, now), [books, now]);
   // Start on the latest year with something in it, so January isn't blank.
   const [year, setYear] = useState(() => years.find((y) => readingStats(books, y, now).finished.length) ?? years[0]);
-  const [showWrapped, setShowWrapped] = useState(false);
+  const [telling, setTelling] = useState(false);
   const s = useMemo(() => readingStats(books, year, now), [books, year, now]);
 
   const n = s.finished.length;
-  const pileCm = Math.round(s.pages * 0.0065 + n * 0.4); // paper plus covers
+  const cm = pileCm(s.pages, n);
   const when = year === 'all' ? 'so far' : year === now.getFullYear() ? 'this year' : `in ${year}`;
 
   return (
     <div className="animate-in fade-in duration-500 mb-10">
-      {showWrapped && <WrappedView books={books} onClose={() => setShowWrapped(false)} />}
+      {telling && <YearInBooks books={books} year={year} onOpen={onOpen} onAsk={onAsk} onClose={() => setTelling(false)} />}
       <PageHeader
         title="Your reading"
         action={
@@ -41,7 +42,7 @@ export default function MetricsView({ books, onOpen }) {
               {years.map((y) => <option key={y} value={y}>{y}</option>)}
               <option value="all">All time</option>
             </select>
-            {n > 0 && <Button variant="soft" onClick={() => setShowWrapped(true)}><Sparkles size={16} /> Year in Books</Button>}
+            {s.finished.length > s.undated && <Button variant="soft" className="py-2.5" onClick={() => setTelling(true)}><Sparkles size={16} /> Year in Books</Button>}
           </>
         }
       />
@@ -50,7 +51,7 @@ export default function MetricsView({ books, onOpen }) {
         {n > 0 ? (
           <>
             You’ve finished <b className="text-brand-700">{n} book{n === 1 ? '' : 's'}</b> {when}. That’s{' '}
-            <b className="text-brand-700">{num(s.pages)} pages</b>, a pile about <b className="text-brand-700">{pileCm} cm</b> tall
+            <b className="text-brand-700">{num(s.pages)} pages</b>, a pile about <b className="text-brand-700">{cm} cm</b> tall
             {s.hours > 0 && <>, and <b className="text-brand-700">{num(s.hours)} hours</b> of logged reading</>}.
           </>
         ) : (

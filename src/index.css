@@ -378,3 +378,11 @@ body {
     repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) 0 0.25rem local,
     var(--color-surface);
 }
+
+/* A bookseller's note, hanging from the ledge its book stands on. */
+.bn-shelf-note {
+  padding: 1.1rem 1.1rem 0.9rem;
+  border-radius: 0 0 3px 10px;
+  background: var(--color-surface);
+  box-shadow: 0 1px 1px rgb(45 25 10 / 0.18), 0 8px 14px -8px rgb(45 25 10 / 0.3);
+}

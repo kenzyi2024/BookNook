@@ -5,14 +5,14 @@ import { library } from '../../lib/library';
 import { companionPrompt, starters } from '../../lib/companion';
 import { renderMarkdown } from '../../lib/markdown';
 import Tabs from '../ui/Tabs';
-import DiscoverView from '../discover/DiscoverView';
+import NextRead from './NextRead';
 
 /**
  * One place for BookNook's AI: talk about your books, or find a new one. The
  * conversation is saved on this device. `opening` is how another screen starts
  * a chat: { book, mode, question, id }.
  */
-export default function CompanionView({ books, onAdd, opening }) {
+export default function CompanionView({ books, onAdd, onOpenBook, opening }) {
   const [mode, setMode] = useState(opening?.mode || 'talk');
   return (
     <div className="animate-in fade-in duration-500 mb-10">
@@ -20,7 +20,7 @@ export default function CompanionView({ books, onAdd, opening }) {
         <h1 className="font-display font-semibold text-3xl sm:text-4xl text-ink tracking-tight">Your reading companion</h1>
         <Tabs label="Companion" className="mt-4 mb-6" tabs={[['talk', 'Talk about books'], ['find', 'Find a book']]} value={mode} onChange={setMode} />
       </div>
-      {mode === 'find' ? <DiscoverView books={books} onAdd={onAdd} /> : <Chat books={books} opening={opening} />}
+      {mode === 'find' ? <NextRead books={books} onAdd={onAdd} onOpenBook={onOpenBook} question={opening?.mode === 'find' ? opening.question : ''} /> : <Chat books={books} opening={opening} />}
     </div>
   );
 }

@@ -320,14 +320,15 @@ export default function App() {
             <LibraryView
               books={books}
               onSelect={openBook}
-              onAddBook={handleAddBook}
+              onAdd={openAdd}
+              onFindNext={() => ask(null, 'find', 'What should I read next?')}
               onToggleSample={toggleSample}
               sampleLoaded={sampleLoaded}
               onUpdateBook={handleUpdateBook}
               onPersistCover={persistCover}
             />
           ) : activeTab === 'companion' ? (
-            <CompanionView key={opening?.id || 0} books={books} onAdd={handleAddBook} opening={opening} />
+            <CompanionView key={opening?.id || 0} books={books} onAdd={handleAddBook} onOpenBook={openBook} opening={opening} />
           ) : activeTab === 'quotes' ? (
             <Journal
               books={books}

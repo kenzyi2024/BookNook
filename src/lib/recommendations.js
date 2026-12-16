@@ -137,25 +137,44 @@ export function filterRecommendations(candidates, { shelf = [], exclude = [] } =
  * @param {object[]} [opts.exclude] suggestions already shown/dismissed
  * @param {number} opts.want
  * @param {number} [opts.maxRounds=2]
+ * @param {(idea: object) => Promise<object|null>} [opts.check] confirm or improve
+ *   each idea before it counts; null drops it
  */
-export async function fetchRecommendations({ generate, buildPrompt, shelf = [], exclude = [], want, maxRounds = 2 }) {
+export async function fetchRecommendations({ generate, buildPrompt, shelf = [], exclude = [], want, maxRounds = 2, check = null }) {
   const results = [];
   for (let round = 0; round < maxRounds && results.length < want; round++) {
-    const avoid = [...shelf, ...exclude, ...results].map((b) => b.title).filter(Boolean);
+    const avoid = titlesToAvoid([...results, ...exclude, ...shelf]);
     let raw;
     try {
-      raw = await generate(buildPrompt([...new Set(avoid)], want - results.length));
+      raw = await generate(buildPrompt(avoid, want - results.length));
     } catch (err) {
       if (round === 0) throw err; // nothing to show — let the caller report it
       break; // keep what the first round found
     }
-    const fresh = filterRecommendations(parseSuggestions(raw), {
-      shelf,
-      exclude: [...exclude, ...results],
-    });
+    const allowed = { shelf, exclude: [...exclude, ...results] };
+    let fresh = filterRecommendations(parseSuggestions(raw), allowed);
+    // Checked again after, since the catalog's own title may be one on the shelf.
+    if (check) fresh = filterRecommendations((await Promise.all(fresh.slice(0, 10).map(check))).filter(Boolean), allowed);
     results.push(...fresh);
   }
   return results.slice(0, want);
+}
+
+/**
+ * Titles for the "don't recommend" part of a prompt. A big library wouldn't fit
+ * in one request, so the list stops at a size that does; whatever the AI repeats
+ * anyway is still filtered out of its answer.
+ */
+export function titlesToAvoid(books, maxChars = 10000) {
+  const out = new Set();
+  let room = maxChars;
+  for (const { title } of books) {
+    if (!title || out.has(title)) continue;
+    room -= title.length + 4;
+    if (room < 0) break;
+    out.add(title);
+  }
+  return [...out];
 }
 
 /** Stable React key for a suggestion. */

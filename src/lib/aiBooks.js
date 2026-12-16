@@ -11,7 +11,7 @@ export const SUGGEST_FORMAT =
   'Author: <author>\n' +
   'Pages: <approximate page count, a number>\n' +
   'Genre: <a single genre>\n' +
-  'Blurb: <one enticing spoiler-free sentence, max 14 words>\n' +
+  'Blurb: <to the reader as "you": why this one suits their request or taste, max 24 words, no spoilers>\n' +
   'Summary: <2-3 sentence spoiler-free description>';
 
 /** Parse the labeled-line format into suggestion objects. */

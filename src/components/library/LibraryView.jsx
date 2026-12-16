@@ -1,17 +1,12 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { Library, Sparkles, Loader2, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, MoreHorizontal, Wand2, ListOrdered } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Library, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, MoreHorizontal, ListOrdered } from 'lucide-react';
 import TBRPlanner from './TBRPlanner';
 import { SORT_OPTIONS, sortBooks } from '../../lib/sortBooks';
 import { getGadgetPos, setGadgetPos } from '../../lib/gadgetPos';
-import { SUGGEST_FORMAT } from '../../lib/aiBooks';
-import { fetchRecommendations, filterRecommendations } from '../../lib/recommendations';
 import Bookcase from './Bookcase';
 import CoverShelf from './CoverShelf';
-import SuggestionsPanel from './SuggestionsPanel';
 import GadgetModal from './GadgetModal';
-import { useApi } from '../../hooks/useApi';
 import { useProfile } from '../../context/ProfileContext';
-import { useToast } from '../ui/ToastProvider';
 import Button from '../ui/Button';
 import PageHeader from '../ui/PageHeader';
 
@@ -30,9 +25,6 @@ const VIEWS = [
   { id: 'status', label: 'By status', icon: Rows3 },
 ];
 
-// Random seed for suggestion variety (module scope keeps it out of render purity checks).
-const makeSeed = () => Math.random().toString(36).slice(2);
-
 // Order + presentation for the separated view
 const STATUS_SHELVES = [
   { id: 'reading', title: 'Reading now' },
@@ -41,9 +33,7 @@ const STATUS_SHELVES = [
   { id: 'dnf', title: 'Set aside' },
 ];
 
-export default function LibraryView({ books, onSelect, onAddBook, onToggleSample, sampleLoaded, onUpdateBook, onPersistCover: persistCover }) {
-  const toast = useToast();
-  const api = useApi();
+export default function LibraryView({ books, onSelect, onAdd, onFindNext, onToggleSample, sampleLoaded, onUpdateBook, onPersistCover: persistCover }) {
   const { profile: user, updateProfile } = useProfile();
   const [filter, setFilter] = useState('all');
   const [view, setViewState] = useState(() => {
@@ -61,9 +51,6 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
       /* just for this visit */
     }
   };
-  const [suggestions, setSuggestions] = useState([]);
-  const [loadingType, setLoadingType] = useState(null);
-  const [suggestionsType, setSuggestionsType] = useState(null);
   const [showGadget, setShowGadget] = useState(false);
   const [sort, setSort] = useState('added_desc');
   const [posBump, setPosBump] = useState(0);
@@ -108,85 +95,6 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
     ? sorted.filter((b) => `${b.title} ${b.author} ${b.genre || ''} ${(b.moods || []).join(' ')}`.toLowerCase().includes(q))
     : sorted;
 
-  // Suggestions already shown this session — avoided on refresh so "refresh"
-  // brings genuinely new books. Cleared when the panel is closed.
-  const seenSuggestions = useRef([]);
-  const requestId = useRef(0);
-  const getSuggestions = async (type) => {
-    const id = ++requestId.current; // ignore a slower, superseded request
-    setLoadingType(type);
-    setSuggestionsType(type);
-    setSuggestions([]);
-    const seed = makeSeed();
-    const buildPrompt = (avoid, count) => {
-      const avoidText = avoid.length ? ` Do not recommend any of these: ${avoid.map((t) => `"${t}"`).join(', ')}.` : '';
-      return type === 'history'
-        ? `I have these books: ${books.map((b) => `"${b.title}" by ${b.author}`).join(', ')}. Recommend ${count} new books I'd enjoy.${avoidText} Variety (seed ${seed}).\n\n${SUGGEST_FORMAT}`
-        : `Recommend ${count} popular must-read books.${avoidText} Variety (seed ${seed}).\n\n${SUGGEST_FORMAT}`;
-    };
-    try {
-      const result = await fetchRecommendations({
-        generate: api.generateAI,
-        buildPrompt,
-        shelf: books, // every status — want to read, reading, finished, DNF
-        exclude: seenSuggestions.current,
-        want: 3,
-      });
-      if (id !== requestId.current) return;
-      seenSuggestions.current.push(...result);
-      setSuggestions(result);
-    } catch (e) {
-      if (id !== requestId.current) return;
-      console.error('Suggestion failed', e);
-      setSuggestionsType(null);
-      toast.error(e.message || "Couldn't fetch suggestions. Try again.");
-    } finally {
-      if (id === requestId.current) setLoadingType(null);
-    }
-  };
-  const closeSuggestions = () => {
-    requestId.current += 1;
-    setSuggestions([]);
-    setSuggestionsType(null);
-    setLoadingType(null);
-    seenSuggestions.current = [];
-  };
-
-  // Re-check against the live shelf, so a book added elsewhere (or just now)
-  // disappears from the list instead of being suggested again.
-  const visibleSuggestions = useMemo(() => filterRecommendations(suggestions, { shelf: books }), [suggestions, books]);
-
-  const addSuggestion = (book) => onAddBook(book);
-
-  const suggestBlock = (type) => (
-    <>
-      {suggestionsType !== type && !loadingType && (
-        <button
-          onClick={() => getSuggestions(type)}
-          className="flex items-center gap-2 text-sm bg-surface border border-brand-200 text-brand-700 px-4 py-2 rounded-full hover:bg-brand-50 transition-colors shadow-sm"
-        >
-          <Sparkles size={16} className="text-brand-400" />
-          {type === 'history' ? 'Suggest from my history' : 'Discover popular books'}
-        </button>
-      )}
-      {loadingType === type && (
-        <div className="flex items-center gap-2 text-sm text-brand-600 mt-1 bg-brand-50 px-4 py-2 rounded-full">
-          <Loader2 className="animate-spin" size={16} /> Finding books…
-        </div>
-      )}
-      {suggestionsType === type && loadingType !== type && (
-        <SuggestionsPanel
-          title={type === 'history' ? 'Based on your history' : 'Popular books'}
-          suggestions={visibleSuggestions}
-          loading={loadingType === type}
-          onRefresh={() => getSuggestions(type)}
-          onClose={closeSuggestions}
-          onAdd={addSuggestion}
-        />
-      )}
-    </>
-  );
-
   const statusShelves = STATUS_SHELVES
     .map((sh) => ({ ...sh, list: books.filter((b) => b.status === sh.id) }))
     .filter((sh) => sh.list.length);
@@ -198,17 +106,13 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
         <PageHeader
           icon={Library}
           title="Your shelf"
-          subtitle={books.length ? `${books.length} book${books.length === 1 ? '' : 's'} on your shelves` : 'Build your shelves'}
-          action={
-            <Button variant="soft" onClick={() => getSuggestions('history')} disabled={books.length === 0 || loadingType === 'history'}>
-              <Sparkles size={15} /> Up Next
-            </Button>
-          }
+          subtitle={books.length ? `${books.length} book${books.length === 1 ? '' : 's'} on your shelves` : ''}
+          action={books.length > 0 && <Button variant="soft" className="py-2.5" onClick={onFindNext}>What’s next?</Button>}
         />
       </div>
 
       {/* Toolbar — one clean bar: filters + search + sort · view + more */}
-      <div className="relative z-40 mb-4 flex flex-wrap items-center gap-2">
+      <div className={`relative z-40 mb-4 flex-wrap items-center gap-2 ${books.length ? 'flex' : 'hidden'}`}>
         {/* segmented status filters */}
         <div className={`max-w-full overflow-x-auto no-scrollbar bg-surface border border-stone-200 rounded-full p-1 ${view === 'status' ? 'hidden' : 'inline-flex'}`}>
           {FILTERS.map((f) => {
@@ -301,28 +205,8 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
         </div>
       </div>
 
-      {/* Recommendations — their own space, below the toolbar */}
-      {books.length > 0 && suggestionsType === 'history' && (
-        <div className="relative z-40 mb-6">
-          {loadingType === 'history' ? (
-            <div className="flex items-center gap-2 text-sm text-brand-600 bg-brand-50 px-4 py-2 rounded-full w-max">
-              <Loader2 className="animate-spin" size={16} /> Finding books you'll love…
-            </div>
-          ) : (
-            <SuggestionsPanel
-              title="Up Next — based on your reading"
-              suggestions={visibleSuggestions}
-              loading={false}
-              onRefresh={() => getSuggestions('history')}
-              onClose={closeSuggestions}
-              onAdd={addSuggestion}
-            />
-          )}
-        </div>
-      )}
-
       {books.length === 0 ? (
-        <EmptyLibrary suggestBlock={suggestBlock} onLoadSample={!sampleLoaded ? onToggleSample : undefined} inline />
+        <EmptyLibrary onAdd={onAdd} onFindNext={onFindNext} onLoadSample={!sampleLoaded ? onToggleSample : undefined} />
       ) : searched.length === 0 ? (
         <div className="text-stone-400 italic py-10">
           {query ? `No books match “${query}”.` : 'No books in this filter — try another tab.'}
@@ -367,24 +251,17 @@ export default function LibraryView({ books, onSelect, onAddBook, onToggleSample
   );
 }
 
-function EmptyLibrary({ suggestBlock, onLoadSample }) {
+/** An empty ledge, and ways to put something on it. */
+function EmptyLibrary({ onAdd, onFindNext, onLoadSample }) {
   return (
-    <div className="rounded-3xl border border-stone-200/70 bg-surface shadow-sm px-6 py-14 text-center">
-      <span className="w-16 h-16 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center mx-auto mb-4">
-        <Library size={30} className="text-brand-400" />
-      </span>
-      <h3 className="font-display font-semibold text-lg text-ink">Your shelves are waiting</h3>
-      <p className="text-stone-500 mt-1 max-w-md mx-auto">
-        Add a book with the button up top, explore a recommendation, or load a sample library to see BookNook in action.
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
-        {onLoadSample && (
-          <Button onClick={onLoadSample}>
-            <Wand2 size={16} /> Load sample library
-          </Button>
-        )}
-        {suggestBlock('popular')}
-        {suggestBlock('history')}
+    <div className="pt-20">
+      <div className="bn-ledge" aria-hidden="true" />
+      <h2 className="mt-8 font-display font-semibold text-2xl text-ink">Nothing on the shelf yet</h2>
+      <p className="mt-1 text-stone-600 max-w-prose">Start with the book on your nightstand, or let the Companion suggest one.</p>
+      <div className="flex flex-wrap gap-2 mt-5">
+        <Button size="lg" onClick={onAdd}>Add a book</Button>
+        <Button size="lg" variant="soft" onClick={onFindNext}>Suggest one</Button>
+        {onLoadSample && <Button size="lg" variant="ghost" onClick={onLoadSample}>Show me samples</Button>}
       </div>
     </div>
   );

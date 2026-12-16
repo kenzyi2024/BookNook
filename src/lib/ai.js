@@ -2,18 +2,23 @@
  * AI requests. BookNook is private by default, so nothing is sent until the
  * reader has said yes once; they can turn it off again in Settings.
  */
-const KEY = 'booknook_ai'; // 'on' | 'off' | unset (not asked yet)
+const KEY = 'booknook_ai'; // 'off' | 'on:<company>' | unset (not asked yet)
 
+/** Who gets the text. A yes counts only for the company the reader was told about. */
+export const AI_COMPANY = 'Google';
+
+/** 'on', 'off', or null if the reader hasn't been asked about this company. */
 export function aiSetting() {
   try {
-    return localStorage.getItem(KEY);
+    const saved = localStorage.getItem(KEY);
+    return saved === 'off' ? 'off' : saved === `on:${AI_COMPANY}` ? 'on' : null;
   } catch {
     return null;
   }
 }
 export function setAiSetting(on) {
   try {
-    localStorage.setItem(KEY, on ? 'on' : 'off');
+    localStorage.setItem(KEY, on ? `on:${AI_COMPANY}` : 'off');
   } catch {
     /* private mode: we'll ask again next time */
   }

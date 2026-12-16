@@ -27,9 +27,11 @@ export default function PrivacyPolicy() {
       <H>What leaves your device</H>
       <P>
         <strong>AI features, if you allow them.</strong> BookNook asks before the first use. When you
-        use an AI feature, the text it needs, such as book titles, your progress, or notes you ask it
-        to work with, passes through our server to an AI provider (Groq), which writes the answer. We
-        don&rsquo;t store or log that text. You can turn AI off at any time.
+        use an AI feature, the text it needs, such as book titles, your ratings and progress, or notes,
+        quotes and thoughts you ask it to work with, passes through our server to Google&rsquo;s Gemini,
+        which writes the answer. We don&rsquo;t store or log that text. Google may use it to improve its
+        products, and people who work for Google may read it, so please leave out anything sensitive or private.
+        You can turn AI off at any time.
       </P>
       <P>
         <strong>Book search and covers.</strong> Titles and authors are sent to Google Books and Open

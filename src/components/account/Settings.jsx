@@ -50,7 +50,7 @@ export default function Settings({ at, books, onClose, onToggleSample, sampleLoa
           <div className="space-y-6">
             <Switch
               label="AI features"
-              hint="When you use one, only the text it needs is sent to an AI company (Groq). When this is off, nothing is sent."
+              hint="When you use one, only the text it needs is sent to Google’s Gemini. Google may use it to improve its products, and people there may read it. When this is off, nothing is sent."
               on={ai}
               onChange={(on) => { setAiSetting(on); setAi(on); }}
             />

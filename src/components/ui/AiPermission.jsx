@@ -22,7 +22,7 @@ export default function AiPermission() {
     <ConfirmDialog
       open={open}
       title="Use AI for this?"
-      message="Your library stays on this device. For AI features, BookNook sends only what that feature needs, such as book titles or the notes you ask it about, to an AI company (Groq) to write the answer. BookNook doesn’t keep a copy."
+      message="Your library stays on this device. An AI feature sends only the text it needs, such as book titles or the notes you ask about, to Google’s Gemini to write the answer. Google may use that text to improve its products, and people there may read it, so leave out anything private. BookNook doesn’t keep a copy."
       confirmLabel="Allow AI"
       cancelLabel="Not now"
       onConfirm={() => reply(true)}

@@ -5,9 +5,11 @@
  *
  * Runs as a Vercel function in production and inside `npm run dev` locally.
  * Settings (Vercel → Settings → Environment Variables, or .env locally):
- *   AI_API_KEY   required
- *   AI_BASE_URL  any OpenAI-compatible provider (default: Groq)
- *   AI_MODEL     default: openai/gpt-oss-120b
+ *   AI_API_KEY   required: a Gemini API key from Google
+ *   AI_MODEL     default: gemini-3.8-flash
+ *   AI_BASE_URL  another OpenAI-compatible provider. Readers are told who gets
+ *                their text, so change src/lib/ai.js (AI_COMPANY), which asks
+ *                them again, and the Privacy page along with it.
  *
  * There are no accounts, so the checks below slow abuse down but can't fully
  * stop it. Keep a spending limit on the AI key itself.
@@ -75,29 +77,33 @@ export default async function handler(req, res, env = process.env) {
   if (!key) return send(503, { message: 'AI features aren’t set up yet.' });
 
   try {
-    const response = await fetch(`${env.AI_BASE_URL || 'https://api.groq.com/openai/v1'}/chat/completions`, {
+    const response = await fetch(`${env.AI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai'}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model: env.AI_MODEL || 'openai/gpt-oss-120b',
+        model: env.AI_MODEL || 'gemini-3.8-flash',
         messages: [
           { role: 'system', content: SYSTEM },
           { role: 'user', content: prompt },
         ],
         temperature: 0.8,
-        max_completion_tokens: 4096,
+        // Thinking counts toward the limit, so keep it short and leave room to answer.
+        reasoning_effort: 'low',
+        max_completion_tokens: 8192,
       }),
       signal: AbortSignal.timeout(50000),
     });
     if (!response.ok) {
       console.error('AI provider answered', response.status);
+      // Google answers 400, not 401, when it doesn't accept a key.
+      const badKey = response.status === 400 && /api key/i.test(await response.text().catch(() => ''));
       // Say which setting is wrong when trying again can't help. Never the provider's own words.
       const problem = {
         401: [503, 'AI features aren’t set up correctly: the AI key was refused.'],
         403: [503, 'AI features aren’t set up correctly: the AI key isn’t allowed to do this.'],
         404: [503, 'AI features aren’t set up correctly: the AI model wasn’t found.'],
         429: [429, 'The AI is busy right now. Try again in a little while.'],
-      }[response.status] || [502, 'The AI couldn’t answer. Try again shortly.'];
+      }[badKey ? 401 : response.status] || [502, 'The AI couldn’t answer. Try again shortly.'];
       return send(problem[0], { message: problem[1] });
     }
     const text = (await response.json()).choices?.[0]?.message?.content?.trim();

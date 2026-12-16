@@ -9,7 +9,7 @@ async function call({ method = 'POST', origin = 'https://booknook.test', body = 
   return { status: res.statusCode, text: res.text };
 }
 const provider = (status, content) => {
-  const f = vi.fn(async () => ({ ok: status === 200, status, json: async () => ({ choices: [{ message: { content } }] }) }));
+  const f = vi.fn(async () => ({ ok: status === 200, status, text: async () => content, json: async () => ({ choices: [{ message: { content } }] }) }));
   vi.stubGlobal('fetch', f);
   return f;
 };
@@ -47,6 +47,13 @@ describe('AI function', () => {
     expect(r.text).toContain('key was refused');
     expect(r.text).not.toContain('secret');
     provider(500, 'secret');
+    expect((await call()).status).toBe(502);
+  });
+  it('recognizes Google’s way of refusing a key, and other bad requests', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    provider(400, '[{"error":{"message":"Please pass a valid API key"}}]');
+    expect((await call()).text).toContain('key was refused');
+    provider(400, 'Unknown field');
     expect((await call()).status).toBe(502);
   });
   it('forgives quotes and spaces pasted around the key', async () => {

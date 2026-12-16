@@ -1,12 +1,8 @@
 import { useId } from 'react';
+import WindowView from './WindowView';
+import { useSound } from '../../lib/sound';
 
 const SPINES = [1, 2, 3, 4, 5, 6].map((n) => `var(--spine-${n})`);
-const SKY = {
-  morning: ['#f7d9b8', '#cfe3e6'],
-  day: ['#bfe0ee', '#e6f2ee'],
-  evening: ['#e88f5d', '#7a5a86'],
-  night: ['#1d2b4d', '#38456f'],
-};
 const PER_PILE = 13;
 
 /**
@@ -17,7 +13,7 @@ export default function NookScene({ finished, time }) {
   const id = useId().replace(/\W/g, ''); // two nooks can be on screen at once
   const dim = time === 'night' ? 0.3 : time === 'evening' ? 0.12 : 0;
   const lit = time === 'evening' || time === 'night';
-  const [top, bottom] = SKY[time];
+  const { current: sound } = useSound(); // the window looks out on it
   const pile = finished.slice(0, PER_PILE * 2);
   return (
     <svg
@@ -28,15 +24,10 @@ export default function NookScene({ finished, time }) {
       aria-label={`Your reading nook in the ${time === 'day' ? 'daytime' : time}. ${finished.length ? `${finished.length} finished book${finished.length === 1 ? '' : 's'} piled by the armchair.` : 'The floor beside the armchair is waiting for your first finished book.'}`}
     >
       <defs>
-        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={top} />
-          <stop offset="1" stopColor={bottom} />
-        </linearGradient>
         <radialGradient id={`${id}-glow`}>
           <stop offset="0" stopColor="#ffd58a" stopOpacity="0.75" />
           <stop offset="1" stopColor="#ffd58a" stopOpacity="0" />
         </radialGradient>
-        <clipPath id={`${id}-pane`}><path d="M440 190V92a56 56 0 0 1 112 0v98z" /></clipPath>
       </defs>
 
       {/* room */}
@@ -50,19 +41,7 @@ export default function NookScene({ finished, time }) {
       <ellipse cx="395" cy="304" rx="205" ry="17" fill="none" stroke="var(--nook-wall)" strokeWidth="2.5" />
 
       {/* window */}
-      <g clipPath={`url(#${id}-pane)`}>
-        <rect x="440" y="30" width="112" height="162" fill={`url(#${id}-sky)`} />
-        {lit ? (
-          <>
-            <circle cx="524" cy="74" r="13" fill="#fdf1d3" />
-            {time === 'night' && [[458, 70], [478, 52], [500, 102], [462, 112], [538, 112], [490, 78]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" fill="#fff" />)}
-          </>
-        ) : (
-          <circle cx="468" cy={time === 'morning' ? 138 : 78} r="15" fill="#fff3cf" />
-        )}
-        <path d="M440 160c30-22 55-12 70-2s30 4 42-8v42H440z" fill={time === 'night' ? '#1c3136' : '#6f9272'} />
-        <path d="M440 176c24-10 50-8 66-2s34 4 46-4v22H440z" fill={time === 'night' ? '#14262a' : '#547a5b'} />
-      </g>
+      <WindowView id={id} time={time} view={sound && sound !== 'fire' ? sound : 'hills'} />
       <path d="M440 190V92a56 56 0 0 1 112 0v98zM496 36v154M440 122h112" fill="none" stroke="var(--nook-trim)" strokeWidth="6" />
       <rect x="430" y="188" width="132" height="9" rx="2" fill="var(--nook-trim)" />
       {/* sill plant */}

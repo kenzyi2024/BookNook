@@ -62,7 +62,6 @@ export function createAmbiance() {
   let sources = [];
   let oscs = [];
   let timers = [];
-  let current = null;
   let volume = 0.5;
 
   const ensure = () => {
@@ -86,7 +85,6 @@ export function createAmbiance() {
   const stop = () => {
     if (audioEl) { try { audioEl.pause(); } catch { /* noop */ } audioEl.src = ''; audioEl = null; }
     stopSynth();
-    current = null;
   };
 
   // --- building blocks ---------------------------------------------------
@@ -211,30 +209,23 @@ export function createAmbiance() {
       layer('brown', [biquad('lowpass', 240)], 0.7);
     }
 
-    current = id;
   };
 
   // --- public play: real file first, procedural fallback ----------------
   const play = (id) => {
     stop();
-    current = id;
     const url = REAL_FILES[id];
-    if (url && typeof Audio !== 'undefined') {
-      const el = new Audio();
-      el.loop = true;
-      el.preload = 'auto';
-      el.volume = volume;
-      el.src = url;
-      el.addEventListener('canplaythrough', () => {
-        if (current !== id) return;
-        el.play().catch(() => procedural(id));
-      }, { once: true });
-      el.addEventListener('error', () => { if (current === id) procedural(id); }, { once: true });
-      audioEl = el;
-      el.load();
-    } else {
+    // Without a connection the recordings can't load, so make the sound here.
+    if (!url || typeof Audio === 'undefined' || navigator.onLine === false) {
       procedural(id);
+      return;
     }
+    const el = new Audio(url);
+    el.loop = true;
+    el.volume = volume;
+    audioEl = el;
+    // Started right away, inside the tap: Safari refuses sound that starts later.
+    el.play().catch(() => { if (audioEl === el) procedural(id); });
   };
 
   const setVolume = (v) => {
@@ -243,14 +234,5 @@ export function createAmbiance() {
     if (audioEl) audioEl.volume = v;
   };
 
-  const getCurrent = () => current;
-
-  const dispose = () => {
-    stop();
-    try { ctx && ctx.close(); } catch { /* noop */ }
-    ctx = null;
-    master = null;
-  };
-
-  return { play, stop, setVolume, getCurrent, dispose };
+  return { play, stop, setVolume };
 }

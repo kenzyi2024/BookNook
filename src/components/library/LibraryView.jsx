@@ -1,13 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
-import { Library, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, MoreHorizontal, ListOrdered } from 'lucide-react';
-import TBRPlanner from './TBRPlanner';
+import { useState } from 'react';
+import { Library, Rows3, LayoutGrid, Sprout, ArrowUpDown, Search, ListOrdered } from 'lucide-react';
+import ReadingPlan from './ReadingPlan';
 import { SORT_OPTIONS, sortBooks } from '../../lib/sortBooks';
-import { getGadgetPos, setGadgetPos } from '../../lib/gadgetPos';
+import { moveDecor } from '../../lib/decor';
 import Bookcase from './Bookcase';
 import CoverShelf from './CoverShelf';
-import GadgetModal from './GadgetModal';
+import Decorate from './Decorate';
 import { useProfile } from '../../context/ProfileContext';
 import Button from '../ui/Button';
+import MoreMenu from '../ui/MoreMenu';
 import PageHeader from '../ui/PageHeader';
 
 const FILTERS = [
@@ -51,42 +52,14 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
       /* just for this visit */
     }
   };
-  const [showGadget, setShowGadget] = useState(false);
+  const [decorating, setDecorating] = useState(null); // { id? } while the window is open
   const [sort, setSort] = useState('added_desc');
-  const [posBump, setPosBump] = useState(0);
   const [query, setQuery] = useState('');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showTBR, setShowTBR] = useState(false);
-
-  const wantToRead = books.filter((b) => b.status === 'want_to_read');
-  const saveTBR = (updates) => {
-    updates.forEach((u) => onUpdateBook && onUpdateBook(u.id, { tbrMonth: u.tbrMonth, tbrRank: u.tbrRank }));
-    setFilter('want_to_read');
-    setSort('tbr');
-  };
-  const menuRef = useRef(null);
-  useEffect(() => {
-    const onDoc = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
-    document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
-  }, []);
+  const [planning, setPlanning] = useState(false);
 
   const decor = user?.shelfDecor || [];
-  const addGadget = (g) => updateProfile({ shelfDecor: [...decor, { ...g, position: books.length }] });
-  const removeGadget = (idx) => updateProfile({ shelfDecor: decor.filter((_, i) => i !== idx) });
-  // Positions resolve from the client store first (instant), then DB, then end.
-  const decorPositioned = decor.map((g) => ({
-    ...g,
-    position: getGadgetPos(g._id) ?? g.position ?? books.length,
-  }));
-  const placeGadget = (idx, position) => {
-    const g = decor[idx];
-    const pos = Math.max(0, Math.min(books.length, position));
-    setGadgetPos(g._id, pos);
-    setPosBump((b) => b + 1); // instant re-render
-    // best-effort DB sync (persists once the backend has the position field)
-    updateProfile({ shelfDecor: decor.map((d, i) => (i === idx ? { ...d, position: pos } : d)) }).catch(() => {});
-  };
+  const saveDecor = (shelfDecor) => updateProfile({ shelfDecor });
+  const placeGadget = (idx, position) => saveDecor(moveDecor(decor, decor[idx]._id, position, books.length)).catch(() => {});
 
   const filtered = filter === 'all' ? books : books.filter((b) => b.status === filter);
   const sorted = sortBooks(filtered, sort);
@@ -100,7 +73,7 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
     .filter((sh) => sh.list.length);
 
   return (
-    <div className="mt-2 mb-20 animate-in fade-in duration-500" data-pos={posBump}>
+    <div className="mt-2 mb-20 animate-in fade-in duration-500">
       {/* Page title — kept at the very top so it aligns with the other tabs */}
       <div className="relative z-20">
         <PageHeader
@@ -176,32 +149,13 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
             ))}
           </div>
 
-          <div className="relative" ref={menuRef}>
-            <button
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label="More options"
-              aria-expanded={menuOpen}
-              className="p-2 rounded-full bg-surface border border-stone-200 text-stone-500 hover:text-brand-600 hover:border-brand-300 transition-colors"
-            >
-              <MoreHorizontal size={16} />
-            </button>
-            {menuOpen && (
-              <div className="absolute right-0 mt-2 w-44 bg-surface border border-stone-200 rounded-2xl shadow-xl p-2 z-50 animate-in fade-in slide-in-from-top-2">
-                <button
-                  onClick={() => { setMenuOpen(false); setShowGadget(true); }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
-                >
-                  <Sprout size={16} /> Decorate shelf
-                </button>
-                <button
-                  onClick={() => { setMenuOpen(false); setShowTBR(true); }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
-                >
-                  <ListOrdered size={16} /> Plan TBR
-                </button>
-              </div>
-            )}
-          </div>
+          <MoreMenu
+            label="Shelf options"
+            items={[
+              { label: 'Plan what to read next', icon: ListOrdered, onClick: () => setPlanning(true) },
+              { label: 'Decorate the shelf', icon: Sprout, onClick: () => setDecorating({}) },
+            ]}
+          />
         </div>
       </div>
 
@@ -224,29 +178,23 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
             ))}
           </div>
         ) : view !== 'spines' ? (
-          <CoverShelf books={searched} decor={filter === 'all' && !q ? decorPositioned : []} onSelect={onSelect} onPersistCover={persistCover} />
+          <CoverShelf books={searched} decor={filter === 'all' && !q ? decor : []} onDecor={(g) => setDecorating({ id: g._id })} onSelect={onSelect} onPersistCover={persistCover} />
         ) : (
         <Bookcase
           books={searched}
-          decor={filter === 'all' && !q ? decorPositioned : []}
+          decor={filter === 'all' && !q ? decor : []}
+          onDecor={(g) => setDecorating({ id: g._id })}
           onSelect={onSelect}
           onPersistCover={persistCover}
           onPlaceGadget={placeGadget}
-          onRemoveGadget={removeGadget}
         />
         )
       )}
 
-      {showGadget && (
-        <GadgetModal
-          onAdd={addGadget}
-          onClose={() => setShowGadget(false)}
-        />
+      {decorating && (
+        <Decorate decor={decor} books={sortBooks(books, sort)} pickedId={decorating.id} onChange={saveDecor} onClose={() => setDecorating(null)} />
       )}
-
-      {showTBR && (
-        <TBRPlanner books={wantToRead} onSave={saveTBR} onClose={() => setShowTBR(false)} />
-      )}
+      {planning && <ReadingPlan books={books} onUpdateBook={onUpdateBook} onOpen={onSelect} onClose={() => setPlanning(false)} />}
     </div>
   );
 }

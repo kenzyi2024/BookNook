@@ -8,7 +8,7 @@ export const SORT_OPTIONS = [
   { id: 'color', label: 'Cover color' },
   { id: 'rating', label: 'Top rated' },
   { id: 'pages', label: 'Longest' },
-  { id: 'tbr', label: 'TBR order' },
+  { id: 'tbr', label: 'Reading plan' },
 ];
 
 /** TBR ordering: by planned month (unscheduled last), then rank within it. */

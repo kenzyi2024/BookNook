@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
 import BookSpine from './BookSpine';
 import FairyLights from './FairyLights';
 import { ShelfWave1, ShelfWave2 } from './ShelfWaves';
-import { GadgetArt } from '../../lib/gadgetArt';
-import { frameClass } from '../../lib/gadgets';
+import Decoration, { decorName } from './Decoration';
+import { placeOf } from '../../lib/decor';
 
 // Approximate max slot width used to estimate how many items fit per shelf.
 const SLOT = 82;
 
-function GadgetSlot({ gadget, dragging, onDragStart, onDragEnd, onRemove, onNudge }) {
+/** A decoration: drag it with a mouse, use the arrow keys, or tap it for more. */
+function GadgetSlot({ gadget, dragging, onDragStart, onDragEnd, onOpen, onNudge }) {
   return (
-    <div
+    <button
+      type="button"
       draggable
-      tabIndex={0}
-      role="button"
-      aria-label="Shelf decoration — drag, or press the left/right arrow keys to move it"
-      title="Drag, or use ← → to move"
+      aria-label={`${decorName(gadget)}, a decoration. Press the arrow keys to move it, or open it`}
+      title={decorName(gadget)}
+      onClick={onOpen}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', 'gadget');
@@ -24,30 +24,13 @@ function GadgetSlot({ gadget, dragging, onDragStart, onDragEnd, onRemove, onNudg
       }}
       onDragEnd={onDragEnd}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') { e.preventDefault(); onNudge(-1); }
-        else if (e.key === 'ArrowRight') { e.preventDefault(); onNudge(1); }
-        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); onRemove(); }
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (step) { e.preventDefault(); onNudge(step); }
       }}
-      className={`relative group/gadget shrink-0 w-20 flex items-end justify-center self-end pb-1 cursor-grab active:cursor-grabbing rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 ${dragging ? 'opacity-40' : ''}`}
+      className={`shrink-0 w-20 flex items-end justify-center self-end pb-1 cursor-grab active:cursor-grabbing ${dragging ? 'opacity-40' : ''}`}
     >
-      {gadget.type === 'photo' ? (
-        <div className={`${frameClass(gadget.frame)} pointer-events-none`} title={gadget.caption || ''}>
-          <img src={gadget.image} alt={gadget.caption || 'photo'} className="w-20 h-28 object-cover" />
-        </div>
-      ) : (
-        <div className="w-full h-28 flex items-end justify-center pointer-events-none">
-          <GadgetArt variant={gadget.variant} className="w-full h-full drop-shadow-md" />
-        </div>
-      )}
-
-      <button
-        onClick={onRemove}
-        aria-label="Remove decoration"
-        className="absolute -top-2 -right-1 z-10 bg-surface text-status-dnf rounded-full p-1.5 shadow border border-stone-200 opacity-0 pointer-coarse:opacity-100 group-hover/gadget:opacity-100 focus:opacity-100 transition-opacity"
-      >
-        <X size={13} />
-      </button>
-    </div>
+      <Decoration item={gadget} className="h-28" />
+    </button>
   );
 }
 
@@ -56,7 +39,7 @@ function GadgetSlot({ gadget, dragging, onDragStart, onDragEnd, onRemove, onNudg
  * wrap onto a new shelf below. Gadgets can be dragged and dropped between books;
  * their shelf position is stored as "how many books precede them".
  */
-export default function Bookcase({ books, decor = [], onSelect, onPersistCover, onPlaceGadget, onRemoveGadget }) {
+export default function Bookcase({ books, decor = [], onSelect, onPersistCover, onPlaceGadget, onDecor }) {
   const ref = useRef(null);
   const [perRow, setPerRow] = useState(8);
   const [dragIdx, setDragIdx] = useState(null);
@@ -76,7 +59,7 @@ export default function Bookcase({ books, decor = [], onSelect, onPersistCover, 
   const seq = [];
   const gAt = {};
   decor.forEach((g, i) => {
-    const p = Math.max(0, Math.min(books.length, g.position ?? books.length));
+    const p = placeOf(g, books.length);
     (gAt[p] = gAt[p] || []).push({ g, i });
   });
   for (let bi = 0; bi <= books.length; bi++) {
@@ -123,7 +106,7 @@ export default function Bookcase({ books, decor = [], onSelect, onPersistCover, 
                       dragging={dragIdx === it.idx}
                       onDragStart={() => setDragIdx(it.idx)}
                       onDragEnd={() => { setDragIdx(null); setOverPos(null); }}
-                      onRemove={() => onRemoveGadget(it.idx)}
+                      onOpen={() => onDecor(it.g)}
                       onNudge={(dir) => onPlaceGadget(it.idx, it.booksBefore + dir)}
                     />
                   )}

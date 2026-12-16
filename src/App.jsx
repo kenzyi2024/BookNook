@@ -24,7 +24,6 @@ import { useProfile } from './context/ProfileContext';
 import { useTheme } from './context/ThemeContext';
 import { useToast } from './components/ui/ToastProvider';
 import { buildMockBooks, buildMockGadgets, DEMO_TAG, isDemoBook } from './lib/mockLibrary';
-import { setGadgetPos } from './lib/gadgetPos';
 import { library, onOtherTabChange } from './lib/library';
 import { parseLibrary } from './lib/libraryFile';
 
@@ -211,16 +210,7 @@ export default function App() {
       // Scatter demo gadgets across the shelves.
       try {
         const gadgets = buildMockGadgets(before + added);
-        const updated = await updateProfile({ shelfDecor: [...(user?.shelfDecor || []), ...gadgets] });
-        const decor = updated?.shelfDecor;
-        if (decor) {
-          decor
-            .filter((g) => g.caption === DEMO_TAG)
-            .slice(-gadgets.length)
-            .forEach((g, idx) => {
-              if (g._id) setGadgetPos(g._id, gadgets[idx].position);
-            });
-        }
+        await updateProfile({ shelfDecor: [...(user?.shelfDecor || []), ...gadgets] });
       } catch {
         /* ignore */
       }

@@ -70,6 +70,13 @@ html {
   --nook-cat: #17110f;
 }
 .bn-cat { animation: bn-breathe 5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+/* Outside the window while a background sound plays. */
+.bn-rain { animation: bn-rain 0.9s linear infinite; }
+@keyframes bn-rain { to { transform: translate(-33px, 110px); } }
+.bn-tide { animation: bn-tide 6s ease-in-out infinite; }
+@keyframes bn-tide { 50% { transform: translate(14px, -3px); } }
+.bn-flame { animation: bn-flame 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+@keyframes bn-flame { 40% { transform: scale(1.04, 0.95); } 70% { transform: scale(0.97, 1.05); } }
 @keyframes bn-breathe { 50% { transform: scaleY(1.035); } }
 
 body {

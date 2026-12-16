@@ -1,6 +1,6 @@
 import { Plus, Library, BarChart2, Armchair, MessageCircle, NotebookPen, User } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
-import AmbientPlayer from '../ambient/AmbientPlayer';
+import SoundPlayer from '../sound/SoundPlayer';
 
 /**
  * Top navigation: logo, add-book and settings, with the view switcher in
@@ -48,7 +48,7 @@ export default function Navbar({ activeTab, onTab, onAdd, onSettings, user }) {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <AmbientPlayer />
+          <SoundPlayer />
           <button
             onClick={onAdd}
             aria-label="Add a book"

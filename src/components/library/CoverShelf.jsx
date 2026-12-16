@@ -1,20 +1,19 @@
 import BookButton from '../ui/BookButton';
 import { useShelfFit } from '../../hooks/useShelfFit';
-import { GadgetArt } from '../../lib/gadgetArt';
-import { frameClass } from '../../lib/gadgets';
+import Decoration, { decorName } from './Decoration';
+import { placeOf } from '../../lib/decor';
 
 /**
  * Books standing face-out on wooden shelves, so every cover is visible without
- * hovering. Decorations sit among them where the reader placed them (they're
- * moved in the spines view).
+ * hovering. Decorations sit among them; tapping one opens it for moving.
  */
-export default function CoverShelf({ books, decor = [], onSelect, onPersistCover }) {
+export default function CoverShelf({ books, decor = [], onDecor, onSelect, onPersistCover }) {
   const [ref, perRow] = useShelfFit();
 
   const items = [];
   for (let i = 0; i <= books.length; i++) {
     decor.forEach((g, n) => {
-      if (Math.min(books.length, Math.max(0, g.position ?? books.length)) === i) items.push({ key: `g${g._id || n}`, gadget: g });
+      if (placeOf(g, books.length) === i) items.push({ key: `g${g._id || n}`, gadget: g });
     });
     if (i < books.length) items.push({ key: books[i]._id, book: books[i] });
   }
@@ -39,14 +38,10 @@ export default function CoverShelf({ books, decor = [], onSelect, onPersistCover
                 >
                   {book.status === 'reading' && <Progress book={book} />}
                 </BookButton>
-              ) : gadget.type === 'photo' ? (
-                <div key={key} className={`${frameClass(gadget.frame)} mx-auto max-w-full`}>
-                  <img src={gadget.image} alt={gadget.caption || 'Photo'} className="w-20 h-24 object-cover" />
-                </div>
               ) : (
-                <div key={key} className="h-24 flex items-end justify-center" aria-hidden="true">
-                  <GadgetArt variant={gadget.variant} className="w-20 h-full" />
-                </div>
+                <button key={key} type="button" onClick={() => onDecor(gadget)} aria-label={`${decorName(gadget)}, a decoration. Move it or put it away`} className="min-w-0 flex items-end justify-center">
+                  <Decoration item={gadget} />
+                </button>
               )
             )}
           </div>

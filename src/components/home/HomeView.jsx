@@ -3,6 +3,7 @@ import { ArrowRight, Feather, X, Plus, Send } from 'lucide-react';
 import NookScene from './NookScene';
 import { timeOfDay } from '../../lib/format';
 import BookButton from '../ui/BookButton';
+import { sortBooks } from '../../lib/sortBooks';
 import QuickLog from '../book/QuickLog';
 import Button from '../ui/Button';
 import { useProfile } from '../../context/ProfileContext';
@@ -19,7 +20,7 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
   const stats = useMemo(() => readingStats(books, now.getFullYear(), now), [books, now]);
   const days = useMemo(() => readingDaysMap(books), [books]);
   const reading = books.filter((b) => b.status === 'reading').sort(byRecent);
-  const waiting = books.filter((b) => b.status === 'want_to_read').sort((a, b) => (a.tbrRank ?? 1e9) - (b.tbrRank ?? 1e9)).slice(0, 4);
+  const waiting = sortBooks(books.filter((b) => b.status === 'want_to_read'), 'tbr').slice(0, 4);
   const [pickedId, setPickedId] = useState(null);
   const current = reading.find((b) => b._id === pickedId) || reading[0];
   const [question, setQuestion] = useState('');

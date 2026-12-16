@@ -15,12 +15,16 @@ import chunky from '../../assets/badges/chunky.png';
  * color, and they re-tint to whatever theme is active (and lighten in dark mode)
  * instead of being locked to black.
  */
+// Empty space under each drawing, as a share of its height, so it can stand on a
+// shelf. The disco ball (eclectic) hangs from a string instead.
+const FEET = { first: 0.287, bookworm: 0.116, voracious: 0.176, marathon: 0.108, streak7: 0.108, streak30: 0.122, critic: 0.159, collector: 0.179, chunky: 0.088 };
+
 const ART = {
   first, bookworm, voracious, marathon, streak7,
   streak30, eclectic, critic, collector, chunky,
 };
 
-export default function BadgeCreature({ id, size = 60 }) {
+export default function BadgeCreature({ id, size = 60, standing = false }) {
   const src = ART[id];
   if (!src) return null;
   return (
@@ -31,6 +35,7 @@ export default function BadgeCreature({ id, size = 60 }) {
         display: 'block',
         width: size,
         height: size,
+        marginBottom: standing ? -(FEET[id] || 0) * size : undefined,
         backgroundColor: 'currentColor',
         WebkitMaskImage: `url(${src})`,
         maskImage: `url(${src})`,

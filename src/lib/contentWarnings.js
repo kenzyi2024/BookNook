@@ -1,59 +1,26 @@
 /**
- * Content warnings — reader-contributed, opt-in flags about a book's content,
- * graded by intensity (like StoryGraph). Warnings are stored per book as
- *   contentWarnings: [{ name, level }]   where level ∈ minor | moderate | graphic
- * and are kept hidden behind a reveal in the UI, since a warning can be a spoiler.
+ * Content warnings: what's in a book that a reader may want to know about, and
+ * how strong it is. Saved per book as
+ *   contentWarnings: [{ name, level }]   where level is minor | moderate | graphic
+ * They stay covered in the app until asked for, since a warning can be a spoiler.
  */
 
 export const LEVELS = [
-  { key: 'minor', label: 'Minor', accent: '#5E8C4E', bg: '#E6F0DE' },
-  { key: 'moderate', label: 'Moderate', accent: '#C4881F', bg: '#FBEED2' },
-  { key: 'graphic', label: 'Graphic', accent: '#C0492F', bg: '#FADFD8' },
+  { key: 'minor', label: 'Minor' },
+  { key: 'moderate', label: 'Moderate' },
+  { key: 'graphic', label: 'Graphic' },
 ];
 
 const LEVEL_MAP = Object.fromEntries(LEVELS.map((l) => [l.key, l]));
 export const level = (key) => LEVEL_MAP[key] || LEVELS[0];
 export const LEVEL_ORDER = { minor: 0, moderate: 1, graphic: 2 };
 
-/**
- * A curated, commonly-used set of categories. Kept factual and neutral — these
- * are labels for tagging a book so other readers can make an informed choice.
- */
+/** Commonly used categories, kept factual and neutral. The first few are offered first. */
 export const CW_CATEGORIES = [
-  'Violence',
-  'Gun violence',
-  'War',
-  'Death',
-  'Death of a parent',
-  'Death of a child',
-  'Grief',
-  'Gore',
-  'Body horror',
-  'Torture',
-  'Kidnapping',
-  'Sexual content',
-  'Sexual assault',
-  'Physical abuse',
-  'Emotional abuse',
-  'Domestic abuse',
-  'Child abuse',
-  'Self-harm',
-  'Suicide',
-  'Suicidal thoughts',
-  'Eating disorders',
-  'Substance abuse',
-  'Addiction',
-  'Mental illness',
-  'Medical trauma',
-  'Pregnancy',
-  'Miscarriage',
-  'Animal cruelty',
-  'Racism',
-  'Homophobia',
-  'Transphobia',
-  'Misogyny',
-  'Hate speech',
-  'Profanity',
+  'Violence', 'Death', 'Sexual assault', 'Suicide', 'Self-harm', 'Child abuse', 'Domestic abuse', 'Animal cruelty', 'Racism', 'Grief',
+  'Addiction', 'Body horror', 'Death of a child', 'Death of a parent', 'Eating disorders', 'Emotional abuse', 'Gore', 'Gun violence',
+  'Hate speech', 'Homophobia', 'Kidnapping', 'Medical trauma', 'Mental illness', 'Miscarriage', 'Misogyny', 'Physical abuse',
+  'Pregnancy', 'Profanity', 'Sexual content', 'Substance abuse', 'Suicidal thoughts', 'Torture', 'Transphobia', 'War',
 ];
 
 /** Map a free-text intensity word to one of our three levels. */
@@ -68,6 +35,13 @@ export function normalizeLevel(s = '') {
 export function canonicalName(name = '') {
   const n = name.trim();
   return CW_CATEGORIES.find((c) => c.toLowerCase() === n.toLowerCase()) || n;
+}
+
+/** The list with one more warning, unless it's already there under any spelling. */
+export function addWarning(list, { name, level: how }) {
+  const clean = canonicalName(name);
+  if (!clean || list.some((w) => w.name.toLowerCase() === clean.toLowerCase())) return list;
+  return [...list, { name: clean, level: how }];
 }
 
 /**

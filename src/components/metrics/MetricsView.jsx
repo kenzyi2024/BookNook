@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import WrappedView from './WrappedView';
-import Achievements from './Achievements';
+import Milestones from './Milestones';
 import ReadingCalendar from './ReadingCalendar';
 import { Columns, Rows } from './charts';
 import PageHeader from '../ui/PageHeader';
 import Section from '../ui/Section';
 import Button from '../ui/Button';
-import { readingStats, finishedYears, readingDaysMap, streaks } from '../../lib/stats';
+import { readingStats, finishedYears } from '../../lib/stats';
 
 const num = (n) => n.toLocaleString();
 
@@ -19,10 +19,6 @@ export default function MetricsView({ books, onOpen }) {
   const [year, setYear] = useState(() => years.find((y) => readingStats(books, y, now).finished.length) ?? years[0]);
   const [showWrapped, setShowWrapped] = useState(false);
   const s = useMemo(() => readingStats(books, year, now), [books, year, now]);
-  const lifetime = useMemo(() => {
-    const reading = books.filter((b) => b.status === 'reading').reduce((n, b) => n + (b.currentPage || 0), 0);
-    return { pages: readingStats(books, 'all', now).pages + reading, streak: streaks(readingDaysMap(books), now).current };
-  }, [books, now]);
 
   const n = s.finished.length;
   const pileCm = Math.round(s.pages * 0.0065 + n * 0.4); // paper plus covers
@@ -94,7 +90,7 @@ export default function MetricsView({ books, onOpen }) {
         <Section title="Reading days">
           <ReadingCalendar books={books} />
         </Section>
-        <Achievements books={books} streak={lifetime.streak} totalPagesRead={lifetime.pages} />
+        <Milestones books={books} />
       </div>
     </div>
   );

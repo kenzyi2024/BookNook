@@ -79,7 +79,7 @@ function rgbToHex(rgb) {
   return '#' + rgb.map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
 }
 /** Linear blend of two hex colors. t=0 → a, t=1 → b. */
-function mix(a, b, t) {
+export function mix(a, b, t) {
   const A = hexToRgb(a), B = hexToRgb(b);
   return rgbToHex([0, 1, 2].map((i) => A[i] + (B[i] - A[i]) * t));
 }

@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Booknook logo concepts</title><link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--p:url(../shared/tex/paper.webp);--c:url(../shared/tex/cloth.webp)}
+body{background:var(--p) #f7efdb;background-blend-mode:multiply;color:#2b2620;font:20px/1.5 var(--fell);padding-bottom:80px}.w{width:min(1120px,100% - 40px);margin:auto}
+h1{font:400 clamp(38px,6vw,58px)/1.15 var(--fell);color:#2c4733;margin:44px 0 8px}h2{font:400 32px/1.2 var(--fell);color:#2c4733}
+section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px 56px;align-items:center;padding:52px 0;border-bottom:1px solid #2b262033}
+.mk{display:block;width:min(100%,330px);margin:auto}.lk{display:block;width:100%;max-width:430px;margin:22px 0}
+.sz{display:flex;gap:24px;align-items:end;margin-top:22px;justify-content:center}
+.use{display:grid;grid-template-columns:112px 112px 1fr;gap:18px;align-items:center;margin-top:24px}
+.ic{width:112px;height:112px;border-radius:26px;display:grid;place-items:center;background:var(--c) var(--b);background-blend-mode:multiply;box-shadow:0 5px 12px #0004}
+.s{display:block;background:var(--f);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.ic .s{width:76px;height:76px}
+.hd{display:flex;align-items:center;height:76px;padding:0 18px;background:var(--c) #635b3c;background-blend-mode:multiply;min-width:0}.hd .s{height:46px;width:100%;max-width:250px;-webkit-mask-position:left;mask-position:left;--f:#f7efdb}
+.n{font-style:italic;margin-top:10px}
+@media(max-width:800px){section{grid-template-columns:1fr;padding:40px 0}.mk{width:230px}.use{grid-template-columns:112px 112px}.hd{grid-column:1/-1}}
+</style></head><body><main class="w"><h1>Three logo ideas</h1><p>Shown in black first, then as an app icon and in Lamplight’s top bar.</p><div id="o"></div></main>
+<script>
+const L=[['a','The cat in the nook','The letter b, with a cat’s tail for its stem. The cat is tucked into the curve, which is the nook.','#2c4733','#f7efdb','#6b2433','#f3d9a0','My pick. Your first letter, your cat and the nook, all in one simple shape.'],
+['b','Lamp and open book','A reading lamp that stands on an open book, with a pull cord to switch it on.','#2c4733','#f3d9a0','#4c3526','#f7efdb','The closest match to the Lamplight look. Books and lamps are common symbols, so it is the least distinctive.'],
+['c','Pages in bloom','A tulip with pages for petals. Its stem is a ribbon bookmark.','#6b2433','#f7efdb','#635b3c','#f7efdb','Matches the flowers in your stats. On its own, it could be mistaken for a florist.']];
+o.innerHTML=L.map(([k,t,d,b1,f1,b2,f2,n])=>`<section><div><img class="mk" src="${k}-symbol.svg" alt="${t}"><div class="sz">${[64,32,16].map(s=>`<img src="${k}-symbol.svg" width="${s}" height="${s}" alt="">`).join('')}</div></div><div><h2>${t}</h2><p style="margin-top:8px">${d}</p><img class="lk" src="${k}-lockup.svg" alt="Booknook"><div class="use"><div class="ic" style="--b:${b1};--f:${f1};--m:url(${k}-symbol.svg)"><span class="s"></span></div><div class="ic" style="--b:${b2};--f:${f2};--m:url(${k}-symbol.svg)"><span class="s"></span></div><div class="hd" style="--m:url(${k}-lockup.svg)"><span class="s"></span></div></div><p class="n">${n}</p></div></section>`).join('');
+</script></body></html>

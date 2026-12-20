@@ -1,21 +1,22 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Booknook logo concepts</title><link rel="stylesheet" href="../shared/base.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Booknook: the cat logo</title><link rel="stylesheet" href="../shared/base.css">
 <style>
 :root{--p:url(../shared/tex/paper.webp);--c:url(../shared/tex/cloth.webp)}
-body{background:var(--p) #f7efdb;background-blend-mode:multiply;color:#2b2620;font:20px/1.5 var(--fell);padding-bottom:80px}.w{width:min(1120px,100% - 40px);margin:auto}
-h1{font:400 clamp(38px,6vw,58px)/1.15 var(--fell);color:#2c4733;margin:44px 0 8px}h2{font:400 32px/1.2 var(--fell);color:#2c4733}
-section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px 56px;align-items:center;padding:52px 0;border-bottom:1px solid #2b262033}
-.mk{display:block;width:min(100%,330px);margin:auto}.lk{display:block;width:100%;max-width:430px;margin:22px 0}
-.sz{display:flex;gap:24px;align-items:end;margin-top:22px;justify-content:center}
-.use{display:grid;grid-template-columns:112px 112px 1fr;gap:18px;align-items:center;margin-top:24px}
-.ic{width:112px;height:112px;border-radius:26px;display:grid;place-items:center;background:var(--c) var(--b);background-blend-mode:multiply;box-shadow:0 5px 12px #0004}
-.s{display:block;background:var(--f);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.ic .s{width:76px;height:76px}
-.hd{display:flex;align-items:center;height:76px;padding:0 18px;background:var(--c) #635b3c;background-blend-mode:multiply;min-width:0}.hd .s{height:46px;width:100%;max-width:250px;-webkit-mask-position:left;mask-position:left;--f:#f7efdb}
-.n{font-style:italic;margin-top:10px}
-@media(max-width:800px){section{grid-template-columns:1fr;padding:40px 0}.mk{width:230px}.use{grid-template-columns:112px 112px}.hd{grid-column:1/-1}}
-</style></head><body><main class="w"><h1>Three logo ideas</h1><p>Shown in black first, then as an app icon and in Lamplight’s top bar.</p><div id="o"></div></main>
+body{background:var(--p) #f7efdb;background-blend-mode:multiply;color:#2b2620;font:20px/1.5 var(--fell);padding-bottom:70px}.w{width:min(1120px,100% - 40px);margin:auto}
+h1{font:400 clamp(38px,6vw,56px)/1.15 var(--fell);color:#2c4733;margin:44px 0 8px}h2{font:400 30px/1.2 var(--fell);color:#2c4733}
+section{padding:50px 0;border-bottom:1px solid #2b262033}.big{height:auto;display:block;margin:30px 0 26px;width:var(--w);max-width:100%}
+.s{display:block;background:var(--f,#2c4733);-webkit-mask:var(--m) left center/contain no-repeat;mask:var(--m) left center/contain no-repeat;aspect-ratio:var(--r)}
+.use{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 190px;gap:20px;align-items:stretch}
+.ph{background:var(--p) #f7efdb;background-blend-mode:multiply;box-shadow:0 5px 16px #0003;overflow:hidden}.bar{height:74px;display:flex;align-items:center;padding:0 18px;background:var(--c) #635b3c;background-blend-mode:multiply}.bar .s{--f:#f7efdb;height:var(--bh);max-width:100%}.ph .sage{font-size:38px;color:#2c4733;padding:14px 18px 20px;line-height:1.3}
+.cl{background:var(--c) #6b2433;background-blend-mode:multiply;display:grid;place-items:center;padding:24px}.cl .s{--f:#f3d9a0;width:min(86%,var(--cw))}
+.sm{display:flex;flex-direction:column;gap:16px;justify-content:center}.sm .s{--f:#2b2620}
+a{color:inherit;text-underline-offset:5px}
+@media(max-width:800px){section{padding:38px 0}.use{grid-template-columns:1fr}.cl{min-height:150px}}
+</style></head><body><main class="w"><h1>The cat as your first letter</h1><p>Four ways for the cat to start the name, then one with the cat beside it.</p><div id="o"></div><p style="margin-top:34px"><a href="first-ideas.html">See the first three logo ideas</a></p></main>
 <script>
-const L=[['a','The cat in the nook','The letter b, with a cat’s tail for its stem. The cat is tucked into the curve, which is the nook.','#2c4733','#f7efdb','#6b2433','#f3d9a0','My pick. Your first letter, your cat and the nook, all in one simple shape.'],
-['b','Lamp and open book','A reading lamp that stands on an open book, with a pull cord to switch it on.','#2c4733','#f3d9a0','#4c3526','#f7efdb','The closest match to the Lamplight look. Books and lamps are common symbols, so it is the least distinctive.'],
-['c','Pages in bloom','A tulip with pages for petals. Its stem is a ribbon bookmark.','#6b2433','#f7efdb','#635b3c','#f7efdb','Matches the flowers in your stats. On its own, it could be mistaken for a florist.']];
-o.innerHTML=L.map(([k,t,d,b1,f1,b2,f2,n])=>`<section><div><img class="mk" src="${k}-symbol.svg" alt="${t}"><div class="sz">${[64,32,16].map(s=>`<img src="${k}-symbol.svg" width="${s}" height="${s}" alt="">`).join('')}</div></div><div><h2>${t}</h2><p style="margin-top:8px">${d}</p><img class="lk" src="${k}-lockup.svg" alt="Booknook"><div class="use"><div class="ic" style="--b:${b1};--f:${f1};--m:url(${k}-symbol.svg)"><span class="s"></span></div><div class="ic" style="--b:${b2};--f:${f2};--m:url(${k}-symbol.svg)"><span class="s"></span></div><div class="hd" style="--m:url(${k}-lockup.svg)"><span class="s"></span></div></div><p class="n">${n}</p></div></section>`).join('');
+const L=[['cat-drawn','1. Drawn to match','Every letter is drawn from the same circle and thickness as the cat. The last k ends in a tail, like the first letter.','980px',32,'340px'],
+['cat-storybook','2. Storybook','The cat with Caprasimo, a thick, soft font that looks like an old picture book cover.','980px',32,'340px'],
+['cat-dropcap','3. Large first letter','The cat is the big letter that opens a chapter. The rest is set in Corben, a soft old-style font.','820px',44,'330px'],
+['cat-stacked','4. Stacked','Two lines, with both “ook”s lined up. Good for square spaces.','400px',58,'170px'],
+['cat-beside','5. Beside the name','The matching letters with a capital B, keeping the cat as a separate symbol.','980px',32,'340px']];
+Promise.all(L.map(([k])=>fetch(k+'.svg').then(r=>r.text()))).then(T=>{o.innerHTML=L.map(([k,t,d,w,bh,cw],i)=>{const [,,W,H]=T[i].match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);const v=`--m:url(${k}.svg);--r:${W/H}`;return`<section style="${v};--w:${w};--bh:${bh}px;--cw:${cw}"><h2>${t}</h2><p>${d}</p><div class="big s" role="img" aria-label="Booknook"></div><div class="use"><div class="ph"><div class="bar"><span class="s"></span></div><p class="sage">Your shelf</p></div><div class="cl"><span class="s"></span></div><div class="sm">${[160,110,76].map(x=>`<span class="s" style="width:${k==='cat-stacked'?x*.6:x}px"></span>`).join('')}</div></div></section>`}).join('')});
 </script></body></html>

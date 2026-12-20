@@ -7,8 +7,8 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   // The backend is its own Node project nested in this repo — don't lint it with
   // the browser-oriented frontend config. Also skip build output and the
-  // to-be-deleted scratch folder.
-  globalIgnores(['dist', 'booktracker-backend copy', '_to_delete']),
+  // to-be-deleted scratch folder and the standalone design drafts.
+  globalIgnores(['dist', 'booktracker-backend copy', '_to_delete', 'public/directions']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

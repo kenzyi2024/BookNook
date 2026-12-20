@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4e4830">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Booknook draft">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Booknook: Lamplight, round two</title>
+<link rel="stylesheet" href="shared/base.css"><link rel="stylesheet" href="lamplight.css">
+</head>
+<body data-solo>
+<script src="shared/data.js"></script><script src="shared/icons.js"></script><script src="shared/common.js"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix result="m" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5.3 -8.6 -12.5 0 15.7"/><feComposite in="m" in2="SourceGraphic" operator="in"/><feComponentTransfer><feFuncR type="linear" slope="1.22"/><feFuncG type="linear" slope="1.18"/><feFuncB type="linear" slope="1.15"/></feComponentTransfer></filter></svg>
+<header class="bar"><div class="wrap"><span class="sage">Booknook</span><button class="ibtn" id="lamp" aria-pressed="false" aria-label="Lamplight"></button></div></header>
+<nav class="tabs" aria-label="Main" id="tabs"></nav>
+<main class="wrap">
+<div class="view" id="v0">
+ <h1 class="sage write" id="hi"></h1>
+ <div class="scene"><svg id="nook" viewBox="134 0 540 340" preserveAspectRatio="xMidYMax meet" role="img"></svg><div class="tx"></div></div>
+ <div class="outside"><h2>Outside the window</h2><button class="mute" id="mute"></button></div>
+ <div class="chips" id="views" role="group" aria-label="Outside the window"></div>
+ <p style="margin-top:14px"><span id="pilen"></span> <button class="lnk" data-go="4">See your year</button></p>
+ <div class="two"><div><h2 style="margin-bottom:16px">On the armrest</h2><div id="arm"></div><figure class="q"><blockquote id="qt"></blockquote><figcaption style="margin-top:8px" id="qf"></figcaption></figure></div>
+ <div><h2>Your week</h2><p id="stk"></p><ol class="wk" id="wk"></ol><h2 style="margin-top:42px">Talk it over</h2><form class="ask" id="askh"><label class="sr" for="aq">Ask your companion</label><input id="aq" placeholder="Ask about this book" autocomplete="off"><button aria-label="Ask" id="aqb"></button></form><h2 style="margin-top:42px">Reading timer</h2><p class="tm" id="clock">00:00</p><button class="btn" id="go"></button></div></div>
+</div>
+<div class="view" id="v1"><h1 class="sage write">Your shelf</h1><div class="cmp paper"><p>Compare how your books look</p><div class="seg" id="look" role="group" aria-label="How books look"></div></div><div class="fil" id="filt"></div><div id="rows"></div></div>
+<div class="view" id="v2"></div>
+<div class="view" id="v3"><h1 class="sage write">Your journal</h1>
+ <div class="jtop"><div class="seg" role="group" aria-label="Write with"><button id="pp"></button><button id="pt"></button></div><button class="ibtn" id="wsnd"></button></div>
+ <div id="hand"><div class="nb" id="nb"><div class="board"></div><div class="edges"></div>
+  <div class="leaf past" id="past"></div>
+  <div class="leaf" id="write"><div class="run"><span id="today"></span><label style="min-width:0;display:flex;gap:6px;align-items:center">about <select id="about1" style="min-width:0;flex:1"></select></label></div><label class="sr" for="pen">Your thought</label><textarea class="ruled" id="pen" placeholder="What’s on your mind?"></textarea><div class="nbf"><button class="ibtn" id="older" aria-label="Earlier pages"></button><button class="btn" id="keep" disabled>Keep this page</button></div></div>
+ </div></div>
+ <div id="typed" hidden><div class="tw" id="tw"><div class="table"></div>
+  <div class="twt"><select id="about2" aria-label="Typing about"></select><button class="btn" id="file" disabled>Save page</button></div>
+  <div class="car" id="car"><div class="platen"></div><div class="sheet" id="sheet" aria-hidden="true"></div><div class="bail"><i></i><i></i></div></div>
+  <div class="hood"><svg viewBox="0 0 760 178" id="hood" aria-hidden="true"></svg></div><div class="deck" id="deck"></div>
+  <label class="sr" for="cap">Type your thought</label><textarea class="cap" id="cap" autocomplete="off" spellcheck="false"></textarea><div class="tx"></div></div>
+  <div class="filed" id="filed"></div></div>
+</div>
+<div class="view" id="v4"><h1 class="sage write">Your year</h1><p class="sum" id="sum"></p>
+ <div class="bq" id="bq"></div><div class="tag" id="tag" aria-live="polite"></div>
+ <section class="sec" id="growing"></section>
+ <section class="sec"><h2>Month by month</h2><p>Longer books grow taller. Tap a flower to see its book.</p><div class="mw" id="mw"><div class="mwi"><ol class="meadow" id="meadow"></ol><div class="mn" id="mn"></div></div></div><div class="tag" id="tag2" aria-live="polite"></div></section>
+ <section class="sec"><h2>What you reach for</h2><p>Each kind of book has its own flower.</p><ol class="gen" id="gen"></ol></section>
+ <section class="sec" id="calsec"></section>
+ <section class="sec" id="seeds"></section>
+ <p class="tiny" style="margin-top:44px">Flower pictures: Cleveland Museum of Art, open access (CC0).</p>
+</div>
+</main>
+<div class="shade" id="shade"></div><div class="slip paper" id="slip" role="dialog" aria-modal="true" aria-label="Book"></div><div class="toast" id="toast" role="status"></div>
+<script src="lamplight.js"></script>
+</body></html>

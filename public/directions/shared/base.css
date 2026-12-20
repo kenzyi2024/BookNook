@@ -1,0 +1,26 @@
+@import './fonts.css';
+*,*::before,*::after{box-sizing:border-box}
+:root{--bar:44px;--script:'Petit Formal Script',cursive;--fell:'IM Fell English',Georgia,serif;--hand:'La Belle Aurore',cursive;--typed:'Special Elite','Courier Prime',monospace;--courier:'Courier Prime',monospace;--goudy:'Sorts Mill Goudy',Georgia,serif;--paper-tex:url(shared/tex/paper.webp);--cloth-tex:url(shared/tex/cloth.webp)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p,figure,blockquote,ol,ul,dl,dd{margin:0;padding:0}
+ol,ul{list-style:none}
+.ic{display:block;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
+/* Sage Hill's look: heavier strokes and a worn, stamped edge */
+.sage{font-family:var(--script);font-weight:400;-webkit-text-stroke:.022em currentColor;paint-order:stroke fill;filter:url(#stamp);letter-spacing:-.01em}
+/* a word writing itself, left to right */
+.write{clip-path:inset(-30% 100% -40% -10%)}
+.write.on{animation:write var(--t,1.3s) cubic-bezier(.5,.1,.3,1) var(--d,0s) forwards}
+.write.done{clip-path:none;animation:none}
+@keyframes write{to{clip-path:inset(-30% -12% -40% -10%)}}
+.ink span{opacity:0;animation:inked .28s ease-out forwards}
+@keyframes inked{from{opacity:0;filter:blur(1.5px)}to{opacity:1;filter:none}}
+.switch{height:var(--bar);display:flex;align-items:center;justify-content:center;gap:4px;background:#1d1a17;color:#efe7d6;font:15px/1 var(--goudy);position:relative;z-index:500;padding:0 8px}
+.switch a{color:inherit;text-decoration:none;padding:9px 13px;border-radius:3px;white-space:nowrap;opacity:.8}
+.switch a:hover{opacity:1}.switch a[aria-current]{background:#efe7d6;color:#1d1a17;opacity:1}
+@media(max-width:640px){.switch{justify-content:space-between;gap:0}.switch a{padding:10px 8px;font-size:14px}.switch .long{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}

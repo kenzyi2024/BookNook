@@ -27,7 +27,7 @@ export default function Navbar({ activeTab, onTab, onAdd, onSettings, user }) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-(--bar) flex items-center gap-2 sm:gap-2.5">
           <button onClick={() => onTab('home')} className="mr-auto shrink-0 min-h-11 flex items-center" aria-label="Go to your nook">
             {/* With a sound playing there's one more button, so a phone gets the short logo. */}
-            <Logo lit={dark} className={`h-[26px] lg:h-9 ${current ? 'hidden sm:block' : ''}`} />
+            <Logo lit={dark} className={`h-[26px] xl:h-9 ${current ? 'hidden sm:block' : ''}`} />
             {current && <Logo short lit={dark} className="h-9 sm:hidden" />}
           </button>
 
@@ -37,9 +37,9 @@ export default function Navbar({ activeTab, onTab, onAdd, onSettings, user }) {
                 key={id}
                 onClick={() => onTab(id)}
                 aria-current={activeTab === id ? 'page' : undefined}
-                className={`flex items-center gap-2 px-2.5 lg:px-4 h-12 rounded-t-[5px] ${activeTab === id ? 'bg-paper text-ink' : 'hover:bg-black/15'}`}
+                className={`flex items-center gap-2 px-1.5 min-[820px]:px-2.5 lg:px-4 h-12 rounded-t-[5px] ${activeTab === id ? 'bg-paper text-ink' : 'hover:bg-black/15'}`}
               >
-                <Icon size={19} className="hidden lg:block" /> {label}
+                <Icon size={19} className="hidden xl:block" /> {label}
               </button>
             ))}
           </nav>

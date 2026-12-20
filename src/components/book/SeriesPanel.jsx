@@ -50,8 +50,8 @@ export default function SeriesPanel({ book, books, onUpdate, onOpenBook, onPersi
         <form onSubmit={save} className="flex flex-wrap gap-2 max-w-lg">
           <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={300} aria-label="Series name" placeholder="Series name" className={`${field} flex-1 min-w-40`} />
           <input type="number" step="any" value={draft.number} onChange={(e) => setDraft({ ...draft, number: e.target.value })} aria-label="Number in the series" placeholder="No." className={`${field} w-20`} />
-          <Button type="submit" pill={false}>Save</Button>
-          <Button type="button" variant="ghost" pill={false} onClick={() => setDraft(null)}>Cancel</Button>
+          <Button type="submit">Save</Button>
+          <Button type="button" variant="ghost" onClick={() => setDraft(null)}>Cancel</Button>
         </form>
       ) : (
         <>

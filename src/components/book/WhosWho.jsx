@@ -155,7 +155,7 @@ function AddPerson({ people, onAdd }) {
     <form onSubmit={save} className="flex flex-wrap gap-2">
       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} aria-label="Character name" placeholder="Name" className={`${field} flex-1 min-w-32`} />
       <input value={role} onChange={(e) => setRole(e.target.value)} maxLength={200} aria-label="Who they are" placeholder="Who they are" className={`${field} flex-1 min-w-32`} />
-      <Button type="submit" variant="secondary" pill={false} disabled={!name.trim()}>Add</Button>
+      <Button type="submit" variant="secondary" disabled={!name.trim()}>Add</Button>
     </form>
   );
 }
@@ -183,7 +183,7 @@ function Connect({ people, onConnect }) {
       {who(from, setFrom, 'Connect')}
       {who(to, setTo, 'With')}
       <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={200} aria-label="How they’re connected" placeholder="Sister, rival, mentor" className={`${field} flex-1 min-w-32`} />
-      <Button type="submit" variant="secondary" pill={false} disabled={!ready}>Connect</Button>
+      <Button type="submit" variant="secondary" disabled={!ready}>Connect</Button>
     </form>
   );
 }

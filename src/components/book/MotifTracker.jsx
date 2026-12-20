@@ -72,7 +72,7 @@ export default function MotifTracker({ book, onUpdate }) {
       )}
       <form onSubmit={add} className="flex gap-2">
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} aria-label="Motif to follow" placeholder="Something to watch for" className={`${field} flex-1 min-w-0`} />
-        <Button type="submit" variant="secondary" pill={false} disabled={!name.trim()}>Follow</Button>
+        <Button type="submit" variant="secondary" disabled={!name.trim()}>Follow</Button>
       </form>
       {suggested.length > 0 && (
         <Button variant="ghost" size="sm" className="mt-3 -ml-3 text-left" onClick={() => onUpdate({ motifs: [...motifs, ...suggested.map(newMotif)] })}>
@@ -114,7 +114,7 @@ function Motif({ motif, onSpot, onForget, onRemove }) {
         <form onSubmit={save} className="flex flex-wrap gap-2 mt-1 mb-2">
           <input type="number" inputMode="numeric" min="0" value={page} onChange={(e) => setPage(e.target.value)} placeholder="Page" aria-label="Page" className={`${field} w-24`} />
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={5000} placeholder="What did you notice?" aria-label="What did you notice?" className={`${field} flex-1 min-w-40`} />
-          <Button type="submit" pill={false}>Save</Button>
+          <Button type="submit">Save</Button>
         </form>
       )}
       {motif.sightings.length > 0 && (

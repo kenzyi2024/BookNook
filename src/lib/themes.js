@@ -1,16 +1,31 @@
 /**
- * Color themes. Each overrides the brand ramp + paper tint via CSS variables,
- * so the whole app re-skins instantly. Surfaces/ink stay light for readability.
+ * Color themes. The paper, wood and type are the same in all of them; each has
+ * its own ramp for buttons and accents, a cloth for the bar, an ink for headings
+ * and six cloths for the spines of books (its own ramp, unless it lists them).
  */
 export const THEMES = {
-  terracotta: {
+  lamplight: {
+    label: 'Lamplight',
+    swatch: '#6B2433',
+    cloth: '#635B3C',
+    heading: '#2C4733',
+    chair: ['#2C4733', '#47654B'],
+    spines: ['#2C4733', '#6B2433', '#635B3C', '#48686A', '#4C3526', '#8A4B35'],
+    vars: {
+      '--color-brand-50': '#F6ECDF', '--color-brand-100': '#EEDCCD', '--color-brand-200': '#D9B5AA',
+      '--color-brand-300': '#BC8283', '--color-brand-400': '#97505B', '--color-brand-500': '#6B2433',
+      '--color-brand-600': '#571B29', '--color-brand-700': '#5F1E2D', '--color-brand-800': '#47161F',
+      '--color-brand-900': '#330F17',
+    },
+  },
+  brick: {
     label: 'Terracotta',
-    swatch: '#C05D22',
+    swatch: '#A34B18',
     vars: {
       '--color-brand-50': '#FBF1EA', '--color-brand-100': '#F6E1D0', '--color-brand-200': '#EAC0A0',
       '--color-brand-300': '#DD9E72', '--color-brand-400': '#CE7A45', '--color-brand-500': '#C05D22',
       '--color-brand-600': '#A34B18', '--color-brand-700': '#833B12', '--color-brand-800': '#632C0D',
-      '--color-brand-900': '#4A2109', '--color-paper': '#FBF7EF',
+      '--color-brand-900': '#4A2109',
     },
   },
   forest: {
@@ -20,7 +35,7 @@ export const THEMES = {
       '--color-brand-50': '#EEF4EC', '--color-brand-100': '#D6E7CF', '--color-brand-200': '#AECDA0',
       '--color-brand-300': '#82B06E', '--color-brand-400': '#5E9448', '--color-brand-500': '#417B2E',
       '--color-brand-600': '#326022', '--color-brand-700': '#274C1B', '--color-brand-800': '#1E3A15',
-      '--color-brand-900': '#162B10', '--color-paper': '#F3F6EE',
+      '--color-brand-900': '#162B10',
     },
   },
   plum: {
@@ -30,7 +45,7 @@ export const THEMES = {
       '--color-brand-50': '#F5EEF5', '--color-brand-100': '#E8D6E8', '--color-brand-200': '#D0AAD0',
       '--color-brand-300': '#B77CB6', '--color-brand-400': '#9E559C', '--color-brand-500': '#833C81',
       '--color-brand-600': '#6B2E69', '--color-brand-700': '#552453', '--color-brand-800': '#331532',
-      '--color-brand-900': '#260F26', '--color-paper': '#F7F0F5',
+      '--color-brand-900': '#260F26',
     },
   },
   ocean: {
@@ -40,7 +55,7 @@ export const THEMES = {
       '--color-brand-50': '#E9F3F5', '--color-brand-100': '#CBE6EA', '--color-brand-200': '#9CCED6',
       '--color-brand-300': '#66B2BE', '--color-brand-400': '#3C97A6', '--color-brand-500': '#1F7C8C',
       '--color-brand-600': '#166470', '--color-brand-700': '#114E58', '--color-brand-800': '#0D3C44',
-      '--color-brand-900': '#0A2D33', '--color-paper': '#EEF5F5',
+      '--color-brand-900': '#0A2D33',
     },
   },
   sage: {
@@ -50,7 +65,7 @@ export const THEMES = {
       '--color-brand-50': '#F0F2EC', '--color-brand-100': '#DEE3D3', '--color-brand-200': '#C0C9AD',
       '--color-brand-300': '#9FAC85', '--color-brand-400': '#829063', '--color-brand-500': '#67754A',
       '--color-brand-600': '#515D3A', '--color-brand-700': '#3F492E', '--color-brand-800': '#2F3722',
-      '--color-brand-900': '#232819', '--color-paper': '#F4F5EE',
+      '--color-brand-900': '#232819',
     },
   },
   rose: {
@@ -60,13 +75,16 @@ export const THEMES = {
       '--color-brand-50': '#FBEEF0', '--color-brand-100': '#F6D8DD', '--color-brand-200': '#ECB0BA',
       '--color-brand-300': '#E08696', '--color-brand-400': '#D15E73', '--color-brand-500': '#BE4157',
       '--color-brand-600': '#9E3145', '--color-brand-700': '#7E2637', '--color-brand-800': '#601D2A',
-      '--color-brand-900': '#47151F', '--color-paper': '#FBF1F1',
+      '--color-brand-900': '#47151F',
     },
   },
 
 };
 
-export const DEFAULT_THEME = 'terracotta';
+export const DEFAULT_THEME = 'lamplight';
+
+/** The paper everything is written on, whatever the theme. */
+export const PAPER = '#F7EFDB';
 
 // --- tiny color helpers so dark mode + spines can be derived from the ramp ---
 function hexToRgb(h) {
@@ -85,69 +103,53 @@ export function mix(a, b, t) {
 }
 
 /**
- * Dark mode is a TOGGLE, not a separate palette — but instead of a fixed amber
- * wash it's now a DARK VERSION OF THE CHOSEN THEME. Surfaces become a near-black
- * tinted with the theme's deepest hue, tint-backgrounds go dark, and the mid
- * tones stay the chosen color (brightened a touch) so buttons + accents read as
- * "the theme, at night" rather than black/yellow.
+ * Lamplight at night: the same room with the lamp lit. The paper goes dark and
+ * warm, text turns cream, and the theme's own color is brightened a little so
+ * buttons and links still stand out.
  */
 export function darkVarsFor(theme) {
-  const v = theme.vars || THEMES[DEFAULT_THEME].vars;
-  const b = (n) => v[`--color-brand-${n}`];
-  const INK = '#0A0705'; // warm near-black we blend toward
-  const deep = b(900);
+  const b = (n) => theme.vars[`--color-brand-${n}`];
+  const PAGE = '#2A2019';
+  const CREAM = '#F6E8C8';
   return {
-    // Surfaces + primary text — dark, hue-tinted, not pure black
-    '--color-paper': mix(deep, INK, 0.74),
-    '--color-surface': mix(deep, INK, 0.58),
-    '--color-ink': mix(b(50), '#FFFFFF', 0.5),
+    '--color-paper': PAGE,
+    '--color-surface': '#3A2D22',
+    '--color-ink': CREAM,
+    '--color-heading': '#E6CF95',
 
-    // Brand ramp: tint-backgrounds (50–200) go deep; 300–500 stay the chosen
-    // color for buttons/accents; 600–900 become light tints for text.
-    '--color-brand-50': mix(deep, INK, 0.52),
-    '--color-brand-100': mix(deep, INK, 0.4),
-    '--color-brand-200': mix(b(800), INK, 0.25),
-    '--color-brand-300': b(600),
-    '--color-brand-400': b(500),
-    '--color-brand-500': b(400),
-    '--color-brand-600': b(300),
-    '--color-brand-700': mix(b(200), '#FFFFFF', 0.12),
-    '--color-brand-800': mix(b(100), '#FFFFFF', 0.25),
-    '--color-brand-900': mix(b(50), '#FFFFFF', 0.4),
+    // Backgrounds (50 to 200) sink into the room; 300 to 600 stay the theme's
+    // color; 700 to 900 are light enough to read as text.
+    '--color-brand-50': mix(PAGE, b(500), 0.16),
+    '--color-brand-100': mix(PAGE, b(500), 0.3),
+    '--color-brand-200': mix(PAGE, b(400), 0.6),
+    '--color-brand-300': mix(b(400), PAGE, 0.15),
+    '--color-brand-400': mix(b(400), CREAM, 0.12),
+    '--color-brand-500': mix(b(500), b(400), 0.6),
+    '--color-brand-600': b(400),
+    '--color-brand-700': mix(b(200), CREAM, 0.45),
+    '--color-brand-800': mix(b(100), CREAM, 0.5),
+    '--color-brand-900': CREAM,
 
-    // Stone ramp: 50–300 warm dark surfaces/borders (hue-tinted), 400–800 warm
-    // light text.
-    '--color-stone-50': mix(deep, INK, 0.58),
-    '--color-stone-100': mix(deep, INK, 0.48),
-    '--color-stone-200': mix(b(800), INK, 0.32),
-    '--color-stone-300': mix(b(700), INK, 0.15),
-    '--color-stone-400': mix(b(300), '#FFFFFF', 0.15),
-    '--color-stone-500': mix(b(200), '#FFFFFF', 0.28),
-    '--color-stone-600': mix(b(100), '#FFFFFF', 0.4),
-    '--color-stone-700': mix(b(50), '#FFFFFF', 0.55),
-    '--color-stone-800': mix(b(50), '#FFFFFF', 0.75),
+    '--color-stone-50': '#33271D', '--color-stone-100': '#3D2F24', '--color-stone-200': '#4D3C2D',
+    '--color-stone-300': '#6B573F', '--color-stone-400': '#B39C74', '--color-stone-500': '#C6B189',
+    '--color-stone-600': '#D6C39C', '--color-stone-700': '#E6D6B2',
 
-    // Warm wash for the hero/insight gradient stops.
-    '--color-amber-50': mix(deep, INK, 0.5),
-    '--color-amber-100': mix(deep, INK, 0.36),
-
-    // Status accents, brightened for legibility on dark surfaces.
-    '--color-status-reading': '#E0912F', '--color-status-read': '#46A578',
-    '--color-status-want': '#6C9BD2', '--color-status-dnf': '#D66A6A',
+    '--color-amber-50': '#33271D', '--color-amber-100': '#443425',
+    '--color-status-reading': '#E0A95A', '--color-status-read': '#A9C08A',
+    '--color-status-want': '#A9C3BF', '--color-status-dnf': '#E39A8C',
   };
 }
 
-/**
- * Spine shades — six dark/saturated tones drawn from the chosen theme's LIGHT
- * ramp. Kept constant across light + dark so every book on the shelf is a shade
- * of the theme color (cohesive) and white spine text stays legible in both modes.
- */
-function spineVarsFor(theme) {
-  const v = theme.vars || THEMES[DEFAULT_THEME].vars;
-  const order = [400, 500, 600, 700, 800, 300];
-  const out = {};
-  order.forEach((n, i) => { out[`--spine-${i + 1}`] = v[`--color-brand-${n}`]; });
-  return out;
+/** What stays the same by day and by lamplight: spines, the bar's cloth and the armchair. */
+function fixedVarsFor(theme) {
+  const b = (n) => theme.vars[`--color-brand-${n}`];
+  const spines = theme.spines || [400, 500, 600, 700, 800, 300].map(b);
+  return {
+    ...Object.fromEntries(spines.map((c, i) => [`--spine-${i + 1}`, c])),
+    '--cloth': theme.cloth || b(800),
+    '--nook-chair': theme.chair?.[0] || b(700),
+    '--nook-chair-soft': theme.chair?.[1] || b(500),
+  };
 }
 
 // Tracks the custom properties set last time so we can clear them on change.
@@ -158,8 +160,9 @@ export function applyTheme(id, dark = false) {
   const root = document.documentElement;
   appliedKeys.forEach((k) => root.style.removeProperty(k));
   const vars = {
-    ...(theme.vars || {}),
-    ...spineVarsFor(theme),            // spine palette — same in light + dark
+    ...theme.vars,
+    '--color-heading': theme.heading || theme.vars['--color-brand-800'],
+    ...fixedVarsFor(theme),
     ...(dark ? darkVarsFor(theme) : {}),
   };
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));

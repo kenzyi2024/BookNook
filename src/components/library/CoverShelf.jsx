@@ -21,7 +21,7 @@ export default function CoverShelf({ books, decor = [], onDecor, onSelect, onPer
   for (let i = 0; i < items.length; i += perRow) rows.push(items.slice(i, i + perRow));
 
   return (
-    <div ref={ref} className="space-y-7">
+    <div ref={ref} className="space-y-9">
       {rows.map((row, r) => (
         <div key={row[0].key}>
           <div className="grid items-end gap-x-4 sm:gap-x-6 px-3 sm:px-5" style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }}>
@@ -56,7 +56,7 @@ export default function CoverShelf({ books, decor = [], onDecor, onSelect, onPer
 function Progress({ book }) {
   const pct = Math.min(100, Math.round(((book.currentPage || 0) / (book.totalPages || 1)) * 100));
   return (
-    <span className="absolute -top-1 right-2 bg-brand-600 text-white text-xs font-semibold tabular-nums px-1.5 pt-2 pb-3 [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)]">
+    <span className="absolute -top-1 right-2 z-10 bg-[#d9b95f] text-[#2b2620] bn-typed text-[15px] px-1.5 pt-2 pb-3.5 [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)]">
       {pct}%
     </span>
   );

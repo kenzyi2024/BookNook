@@ -1,0 +1,92 @@
+/* The notebook. Sized by the space it's in, not the screen, so it also fits a
+   book's own page. */
+.nb-wrap { container-type: inline-size; }
+.nb { position: relative; height: clamp(26rem, calc(100dvh - 22.5rem), 35rem); perspective: 1700px; margin: 0.6rem 0.5rem 1.4rem; }
+.nb-board { position: absolute; inset: -8px -7px; border-radius: 4px 9px 9px 4px; background: var(--cloth-tex) var(--nook-chair); background-blend-mode: multiply; box-shadow: 0 18px 34px -10px #1c2a20a8, 0 4px 10px #1c2a2055; }
+.nb-edges { position: absolute; inset: -3px -4px -4px 0; border-radius: 3px; background: repeating-linear-gradient(90deg, #e9dfc8 0 1.5px, #c9bd9f 1.5px 3px); }
+.nb-leaf {
+  --pen: #23405a;
+  --color-ink: #26261f;
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  padding: 1rem 1.1rem 0.75rem 1.7rem;
+  color: #26261f;
+  background: var(--paper-tex) #fdf6e4; background-blend-mode: multiply;
+}
+.dark .nb-leaf { background-color: #e3d0a4; }
+.nb-leaf[hidden] { display: none; }
+.nb-leaf::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(90deg, #6b5a3a8c, #a8956a38 4%, transparent 13%, transparent 90%, #b39d6b30); }
+.nb-run { display: flex; justify-content: space-between; gap: 1rem; font-style: italic; font-size: 1.0625rem; color: #4f4d3e; white-space: nowrap; min-height: 1.75rem; }
+.nb-ruled {
+  flex: 1; min-height: 0; width: 100%; resize: none; border: 0; outline: 0; padding: 0 2px; margin-top: 0.35rem;
+  font: 1.85rem/2.5rem var(--font-hand); color: var(--pen); caret-color: #6b2433; -webkit-text-stroke: 0.35px currentColor;
+  background: repeating-linear-gradient(transparent 0 calc(2.5rem - 1px), #7f9fa07a calc(2.5rem - 1px) 2.5rem) local;
+}
+.nb-ruled::placeholder { color: #58707a; opacity: 1; }
+.nb-old { flex: 1; min-height: 0; overflow-y: auto; margin-top: 0.35rem; }
+.nb-old article { margin-bottom: 1.5rem; }
+.nb-old small { display: block; font-size: 1.0625rem; font-style: italic; margin-top: 0.3rem; }
+.nb-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-top: 0.5rem; position: relative; z-index: 2; }
+.nb-turn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid currentColor; color: #2c4733; }
+.nb-turn:disabled { visibility: hidden; }
+.nb-stage { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; perspective: 1700px; }
+.nb-flip { position: absolute; inset: 0; z-index: 8; transform-style: preserve-3d; transform-origin: 0 50%; }
+.nb-flip > * { backface-visibility: hidden; }
+.nb-back { transform: rotateY(180deg); }
+@container (min-width: 760px) {
+  .nb { height: 38rem; }
+  .nb-edges { left: -4px; }
+  .nb-write { left: 50%; padding: 1.75rem 2.4rem 1.2rem 2.6rem; }
+  .nb-past { right: 50%; padding: 1.75rem 2.6rem 1.2rem 2.4rem; transform-origin: 100% 50%; }
+  .nb-past::after { transform: scaleX(-1); }
+  .nb-stage { left: 50%; }
+  .nb-flip .nb-leaf { inset: 0; }
+}
+
+/* The typewriter, in the nook's flat printed style. --k is the width of a key. */
+.tw {
+  --k: min(8.5cqw, 54px);
+  position: relative; container-type: inline-size; overflow: hidden;
+  height: clamp(29rem, calc(100dvh - 22rem), 40rem);
+  border: 6px solid var(--color-surface);
+  box-shadow: 0 2px 5px #2b262044, 0 18px 34px -12px #2b262066;
+  background: repeating-linear-gradient(90deg, var(--nook-stripe) 0 24px, var(--nook-wall) 24px 48px);
+}
+.tw-grain { position: absolute; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: multiply; background: var(--paper-tex); }
+.tw-table { position: absolute; inset: auto 0 0; height: 150px; background: var(--nook-floor); }
+.tw-save { position: absolute; z-index: 8; top: 10px; right: 10px; }
+.tw-deck { position: absolute; left: 50%; translate: -50%; bottom: 10px; z-index: 5; width: min(100%, 680px); height: calc(var(--k) * 5 + 26px); padding-top: 8px; border-radius: 0 0 26px 26px; background: var(--machine); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.tw-deck::before { content: ''; position: absolute; inset: 0 2.2% 12px; border-radius: 8px 8px 18px 18px; background: #33231b; }
+.tw-row { position: relative; display: flex; justify-content: center; height: var(--k); }
+.tw-key { width: var(--k); height: var(--k); padding: calc(var(--k) * 0.065); }
+.tw-key span { display: grid; place-items: center; height: calc(var(--k) * 0.8); padding-top: 0.12em; border-radius: 47% 53% 50% 50% / 52% 48% 54% 46%; background: #f5ead0; color: #33231b; font: calc(var(--k) * 0.45) / 1 var(--font-typed); box-shadow: 0 calc(var(--k) * 0.09) 0 #b09c62; transition: transform 0.06s, box-shadow 0.06s; }
+.tw-row:nth-child(even) .tw-key span { border-radius: 52% 48% 46% 54% / 48% 53% 47% 52%; }
+.tw-key:is(.tw-wide, .tw-del) span { background: #8d3c4b; color: #fff3dd; font-size: calc(var(--k) * 0.29); box-shadow: 0 calc(var(--k) * 0.09) 0 #56202b; }
+.tw-key.tw-wide { width: calc(var(--k) * 1.65); }
+.tw-key.tw-space { width: calc(var(--k) * 5.6); }
+.tw-key:is(.tw-wide, .tw-space) span { border-radius: 18px; }
+.tw-key.tw-space span { font-size: calc(var(--k) * 0.3); }
+.tw-key.tw-down span { transform: translateY(calc(var(--k) * 0.09)); box-shadow: none; }
+.tw-hood { position: absolute; left: 50%; translate: -50%; bottom: calc(var(--k) * 5 + 35px); width: min(100%, 680px); z-index: 2; }
+.tw-hood svg { display: block; width: 100%; overflow: visible; }
+.tw-arm { transform-origin: 380px 178px; transform: rotate(var(--a, 0deg)) scaleY(0.4); opacity: 0; transition: transform 0.05s ease-in; }
+.tw-arm.tw-hit { transform: none; opacity: 1; }
+.tw-car { position: absolute; left: 50%; translate: -50%; top: 0; bottom: calc(var(--k) * 5 + 33px + min(21.5cqw, 146px)); width: min(80%, 500px); z-index: 1; transition: transform 0.07s linear; }
+.tw-car.tw-back { transition: transform 0.4s cubic-bezier(0.5, 0, 0.6, 1); }
+.tw-platen { position: absolute; left: -9%; right: -9%; bottom: -22px; height: 38px; border-radius: 6px; background: #33231b; }
+.tw-platen::before, .tw-platen::after { content: ''; position: absolute; top: -4px; width: 20px; height: 46px; border-radius: 5px; background: repeating-linear-gradient(0deg, #8d3c4b 0 3px, #56202b 3px 6px); }
+.tw-platen::before { left: -12px; }
+.tw-platen::after { right: -12px; }
+.tw-bail { position: absolute; left: -7%; right: -7%; bottom: 8px; height: 6px; border-radius: 3px; background: #b9b4a4; z-index: 2; }
+.tw-bail i { position: absolute; top: -6px; left: 22%; width: 20px; height: 18px; border-radius: 5px; background: #33231b; }
+.tw-bail i + i { left: auto; right: 22%; }
+.tw-sheet { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 70px 20px 26px; background: #fffaf0; color: #2b2620; font: 1.2rem/1.75rem var(--font-typed); white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 0 12px #2b262055; }
+.dark .tw-sheet { background: #ecdcb4; }
+.tw-out { animation: tw-out 0.7s cubic-bezier(0.5, -0.2, 0.7, 0.4) forwards; z-index: 1; }
+@keyframes tw-out { to { transform: translateY(-115%) rotate(-4deg); } }
+.tw-dim { color: #5d5444; }
+.tw-caret { display: inline-block; width: 2px; height: 1.3rem; margin-right: -2px; vertical-align: -4px; background: #6b2433; animation: tw-blink 1.1s steps(1) infinite; }
+@keyframes tw-blink { 50% { opacity: 0; } }
+/* The real text field lies unseen over the paper, so tapping it opens a keyboard. */
+.tw-field { position: absolute; inset: 0 0 auto; height: calc(100% - var(--k) * 5 - 60px); width: 100%; opacity: 0; border: 0; resize: none; z-index: 4; font-size: 17px; cursor: text; }
+.tw:focus-within { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+@container (min-width: 700px) { .tw-sheet { padding: 80px 40px 28px; font-size: 1.3rem; line-height: 1.9rem; } }

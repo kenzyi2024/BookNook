@@ -1,11 +1,20 @@
 /**
- * The one background sound in the app. The player in the bar and the reading
- * timer both use it, so there's never more than one playing.
+ * The one background sound in the app, and the view outside the nook's window.
+ * The player in the bar, the nook and the reading timer all use it, so there's
+ * never more than one sound playing. The view stays when the sound is muted.
  */
 import { useSyncExternalStore } from 'react';
 import { AMBIANCES, createAmbiance } from './ambiance';
 
 const VOLUME_KEY = 'booknook_ambient_vol';
+const VIEW_KEY = 'booknook_window';
+const MUTED_KEY = 'booknook_window_muted';
+
+/** What can be seen from the nook. All but the hills come with a sound. */
+export const VIEWS = ['hills', 'rain', 'ocean', 'fire', 'cafe', 'forest'];
+
+const saved = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* just for now */ } };
 
 function savedVolume() {
   try {
@@ -16,7 +25,13 @@ function savedVolume() {
   }
 }
 
-let state = { current: null, volume: savedVolume(), minutes: 0 }; // minutes: 0 plays on
+let state = {
+  current: null,
+  volume: savedVolume(),
+  minutes: 0, // 0 plays on
+  view: VIEWS.includes(saved(VIEW_KEY)) ? saved(VIEW_KEY) : 'hills',
+  muted: saved(MUTED_KEY) === '1',
+};
 let engine = null;
 let timer = null;
 const listeners = new Set();
@@ -44,6 +59,7 @@ export const sound = {
     engine.setVolume(state.volume);
     engine.play(id);
     set({ current: id });
+    if (VIEWS.includes(id)) sound.setView(id);
     stopAfter(state.minutes);
     tellThePhone(id);
   },
@@ -58,6 +74,24 @@ export const sound = {
     engine?.setVolume(volume);
     set({ volume });
     try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch { /* just for now */ }
+  },
+  setView(view) {
+    save(VIEW_KEY, view);
+    set({ view });
+  },
+  /** Look out on somewhere else, hearing it too unless the window is muted. */
+  lookAt(view) {
+    if (view === 'hills' || state.muted) sound.stop();
+    if (view !== 'hills' && !state.muted) sound.play(view);
+    sound.setView(view);
+  },
+  /** Mute the window, or hear what's outside it. */
+  toggleMute() {
+    const muted = state.current !== null;
+    save(MUTED_KEY, muted ? '1' : '0');
+    set({ muted });
+    if (muted) sound.stop();
+    else if (state.view !== 'hills') sound.play(state.view);
   },
   /** Stop by itself after this many minutes from now; 0 plays on. */
   setMinutes(minutes) {

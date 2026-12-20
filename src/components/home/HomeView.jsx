@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Feather, X, Plus, Send } from 'lucide-react';
 import NookScene from './NookScene';
+import Window from './Window';
+import HomeTimer from './HomeTimer';
 import { timeOfDay } from '../../lib/format';
 import BookButton from '../ui/BookButton';
 import { sortBooks } from '../../lib/sortBooks';
@@ -34,15 +36,16 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
   const n = stats.finished.length;
   return (
     <div className="animate-in fade-in duration-500 mb-10">
-      <h1 className="font-display font-semibold text-3xl sm:text-4xl text-ink tracking-tight mb-4">
+      <h1 className="bn-title mb-3">
         {HELLO[time]}{profile.name ? `, ${profile.name}` : ''}
       </h1>
-      <NookScene finished={stats.finished} time={time} />
-      <p className="mt-3 text-stone-600">
+      <NookScene finished={stats.finished} time={time} onOpen={onOpen} />
+      <Window />
+      <p className="mt-3">
         {n > 0 ? (
           <>
             {n} book{n === 1 ? '' : 's'} in this year’s pile.{' '}
-            <button onClick={() => onTab('metrics')} className="font-semibold text-brand-700 underline underline-offset-4 decoration-brand-200 hover:decoration-brand-500">See your year</button>
+            <button onClick={() => onTab('metrics')} className="min-h-11 underline underline-offset-4 decoration-1">See your year</button>
           </>
         ) : (
           'Every book you finish this year joins the pile by the armchair.'
@@ -51,7 +54,7 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
 
       {books.length === 0 ? (
         <section className="mt-10 max-w-xl">
-          <h2 className="font-display font-semibold text-2xl text-ink">What are you reading?</h2>
+          <h2 className="text-2xl">What are you reading?</h2>
           <p className="text-stone-600 mt-2">Add the book on your nightstand, or look around with a shelf of sample books first.</p>
           <div className="flex flex-wrap gap-3 mt-5">
             <Button size="lg" onClick={onAdd}><Plus size={18} /> Add a book</Button>
@@ -63,11 +66,11 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
           <div className="space-y-12 min-w-0">
             {current ? (
               <section aria-labelledby="in-hand">
-                <h2 id="in-hand" className="font-display font-semibold text-xl text-ink mb-4">On the armrest</h2>
+                <h2 id="in-hand" className="text-2xl mb-4">On the armrest</h2>
                 <div className="flex gap-5 sm:gap-7">
                   <BookButton book={current} onOpen={onOpen} onPersistCover={onPersistCover} className="w-28 h-[168px] sm:w-36 sm:h-[216px]" titleClass="text-sm" priority="high" />
                   <div className="min-w-0 flex-1 flex flex-col">
-                    <button onClick={() => onOpen(current)} className="text-left font-display font-semibold text-2xl leading-tight text-ink hover:text-brand-700">{current.title}</button>
+                    <button onClick={() => onOpen(current)} className="min-h-11 text-left text-2xl leading-tight hover:underline underline-offset-4 decoration-1">{current.title}</button>
                     <p className="text-stone-600 mt-1">{current.author}</p>
                     <div className="mt-auto pt-4">
                       <QuickLog key={current._id} book={current} onUpdate={(updates) => onUpdateBook(current._id, updates)} />
@@ -75,10 +78,10 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
                   </div>
                 </div>
                 {reading.length > 1 && (
-                  <div className="flex flex-wrap items-center gap-2 mt-5">
-                    <span className="text-sm text-stone-500 mr-1">Also reading</span>
+                  <div className="flex flex-wrap items-center gap-x-4 mt-4">
+                    <span className="text-stone-600">Also reading</span>
                     {reading.filter((b) => b !== current).map((b) => (
-                      <button key={b._id} onClick={() => setPickedId(b._id)} className="max-w-full truncate text-sm font-medium text-stone-700 border border-stone-300 rounded-full px-3.5 py-2 hover:border-brand-400">
+                      <button key={b._id} onClick={() => setPickedId(b._id)} className="max-w-full truncate min-h-11 italic underline underline-offset-4 decoration-1">
                         {b.title}
                       </button>
                     ))}
@@ -87,7 +90,7 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
               </section>
             ) : waiting.length > 0 ? (
               <section aria-labelledby="pick-next">
-                <h2 id="pick-next" className="font-display font-semibold text-xl text-ink">Pick your next one</h2>
+                <h2 id="pick-next" className="text-2xl">Pick your next one</h2>
                 <p className="text-stone-600 mt-1 mb-4">These are waiting on your shelf.</p>
                 <div className="flex gap-4 overflow-x-auto no-scrollbar py-1">
                   {waiting.map((b) => <BookButton key={b._id} book={b} onOpen={onOpen} onPersistCover={onPersistCover} className="w-24 h-36" titleClass="text-xs" />)}
@@ -95,7 +98,7 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
               </section>
             ) : (
               <section>
-                <h2 className="font-display font-semibold text-xl text-ink">Nothing in hand right now</h2>
+                <h2 className="text-2xl">Nothing in hand right now</h2>
                 <p className="text-stone-600 mt-1 mb-4">Want some ideas for what to read next?</p>
                 <Button variant="soft" onClick={() => onAsk(null, 'find')}>Find a book</Button>
               </section>
@@ -103,10 +106,10 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
 
             {quote && (
               <figure className="border-t border-stone-300/70 pt-8">
-                <blockquote className="font-display text-2xl sm:text-[1.75rem] leading-snug text-ink text-pretty line-clamp-6">“{quote.text}”</blockquote>
+                <blockquote className="bn-hand !text-[2.25rem] md:!text-[2.8rem] !leading-[1.22] !text-heading text-balance line-clamp-6">{quote.text}</blockquote>
                 <figcaption className="mt-3 text-stone-600">
                   You saved this from{' '}
-                  <button onClick={() => onOpen(quote.book)} className="font-semibold text-brand-700 hover:underline underline-offset-4">{quote.book.title}</button>
+                  <button onClick={() => onOpen(quote.book)} className="min-h-11 text-left underline underline-offset-4 decoration-1">{quote.book.title}</button>
                 </figcaption>
               </figure>
             )}
@@ -115,10 +118,10 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
           <div className="space-y-10 min-w-0">
             <Week days={days} now={now} />
             <section aria-labelledby="ask-home">
-              <h2 id="ask-home" className="font-display font-semibold text-xl text-ink mb-3">Talk it over</h2>
+              <h2 id="ask-home" className="text-2xl mb-3">Talk it over</h2>
               <form
                 onSubmit={(e) => { e.preventDefault(); if (question.trim()) onAsk(current || null, 'talk', question.trim()); }}
-                className="flex items-center gap-2 rounded-2xl bg-surface border border-stone-300 pl-4 pr-1.5 py-1.5 focus-within:border-brand-500"
+                className="flex items-center border-b-2 border-ink focus-within:border-brand-500"
               >
                 <input
                   value={question}
@@ -127,19 +130,20 @@ export default function HomeView({ books, dueCount, onReflect, onHideReflect, on
                   placeholder={current ? `Ask about ${current.title.length > 24 ? 'this book' : current.title}` : 'What’s on your mind?'}
                   className="flex-1 min-w-0 bg-transparent py-2 text-ink placeholder:text-stone-500 focus:outline-none"
                 />
-                <button type="submit" disabled={!question.trim()} aria-label="Ask" className="shrink-0 w-10 h-10 rounded-xl bg-brand-500 text-white grid place-items-center disabled:opacity-40">
-                  <Send size={17} />
+                <button type="submit" disabled={!question.trim()} aria-label="Ask" className="shrink-0 w-12 h-12 grid place-items-center disabled:opacity-50">
+                  <Send size={20} />
                 </button>
               </form>
             </section>
+            {current && <HomeTimer key={current._id} book={current} onUpdate={(updates) => onUpdateBook(current._id, updates)} />}
             {dueCount > 0 && (
               <section className="flex items-start gap-3 border-t border-stone-300/70 pt-6">
-                <Feather size={20} className="text-brand-500 mt-0.5 shrink-0" />
+                <Feather size={20} className="text-brand-700 mt-0.5 shrink-0" />
                 <div className="flex-1">
                   <p className="text-ink">{dueCount === 1 ? 'One finished book is' : `${dueCount} finished books are`} ready for a second thought.</p>
-                  <button onClick={onReflect} className="mt-1 inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline underline-offset-4">Reflect for a minute <ArrowRight size={15} /></button>
+                  <button onClick={onReflect} className="inline-flex items-center gap-1 min-h-11 underline underline-offset-4 decoration-1">Reflect for a minute <ArrowRight size={15} /></button>
                 </div>
-                <button onClick={onHideReflect} aria-label="Hide reflection reminders" className="p-2 -m-1 text-stone-500 hover:text-ink"><X size={17} /></button>
+                <button onClick={onHideReflect} aria-label="Hide reflection reminders" className="shrink-0 w-11 h-11 -my-2 grid place-items-center text-stone-600 hover:text-ink"><X size={17} /></button>
               </section>
             )}
           </div>
@@ -154,19 +158,22 @@ function Week({ days, now }) {
   const { current } = streaks(days, now);
   return (
     <section aria-labelledby="week">
-      <h2 id="week" className="font-display font-semibold text-xl text-ink">Your week</h2>
+      <h2 id="week" className="text-2xl">Your week</h2>
       <p className="text-stone-600 mt-1 mb-4">
         {current > 1 ? `${current} days in a row.` : current === 1 ? 'You’ve got a page in. Nice.' : 'A page counts. Whenever you’re ready.'}
       </p>
-      <ol className="grid grid-cols-7 gap-1.5">
-        {week.map((d) => {
+      <ol className="grid grid-cols-7 gap-1">
+        {week.map((d, i) => {
           const read = d.titles.size > 0;
           return (
-            <li key={d.key} className="text-center">
-              <span className={`mx-auto w-9 h-9 rounded-full grid place-items-center text-sm tabular-nums ${read ? 'bg-brand-500 text-white font-semibold' : 'border border-stone-300 text-stone-600'} ${d.today ? 'outline-2 outline-offset-2 outline-brand-300' : ''}`}>
+            <li key={d.key} className="text-center text-sm">
+              <span
+                style={{ rotate: `${((i * 41) % 17) - 8}deg` }}
+                className={`bn-typed mx-auto w-full max-w-13 aspect-square rounded-full grid place-items-center text-xl border-2 border-current text-brand-700 [filter:url(#bn-stamp)] ${read ? '' : 'border-dashed opacity-60'}`}
+              >
                 {d.date.getDate()}
               </span>
-              <span className="block text-xs text-stone-600 mt-1.5">{d.date.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+              <span className={`block mt-1 ${d.today ? 'underline underline-offset-4' : ''}`}>{d.date.toLocaleDateString(undefined, { weekday: 'short' })}</span>
               <span className="sr-only">{read ? `, read ${d.pages} pages` : ', no reading logged'}</span>
             </li>
           );

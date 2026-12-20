@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-<rect width="64" height="64" rx="14" fill="#C05D22"/>
-<path d="M18 16c6 0 11 2 14 5 3-3 8-5 14-5v33c-6 0-11 2-14 5-3-3-8-5-14-5z" fill="#FBF7EF"/>
-<path d="M32 21v33" stroke="#C05D22" stroke-width="2" fill="none"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img"><title>Booknook</title><rect width="256" height="256" rx="48" fill="#2c4733"/><g transform="translate(21.22 16.85) scale(0.8752)"><path fill="#f0c667" d="M79 155A66 64 0 1 1 211 155A66 64 0 1 1 79 155Z"/><path fill="#f7efdb" fill-rule="evenodd" d="M92 70L92 84C106 73 125 66 146 66C196 66 234 104 234 154C234 206 196 244 146 244C104 244 68 220 52 184C43 163 40 140 40 112L40 72C40 58 34 52 22 51C10 50 4 42 4 31C4 18 13 10 26 10C66 10 92 32 92 70ZM86 155C86 173 93 188 104 199L104 138C104 129 113 126 119 132L132 146L158 146L171 132C177 126 186 129 186 138L186 199C197 188 204 173 204 155C204 123 178 98 145 98C112 98 86 123 86 155Z"/><path fill="#2c4733" d="M104 199L104 138C104 129 113 126 119 132L132 146H158L171 132C177 126 186 129 186 138V199C175 208 160 212.500 145 212.500C130 212.500 115 208 104 199Z"/></g></svg>

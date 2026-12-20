@@ -9,18 +9,23 @@ import { canSetVolume, sound, useSound } from '../../lib/sound';
 const PLACES = ['rain', 'ocean', 'fire', 'cafe', 'forest'];
 const NAMES = Object.fromEntries(AMBIANCES.map((a) => [a.id, a.label]));
 
-/** Sounds to read to: places, seen through a window, and steady noise. Tap again to stop. */
-export default function SoundPicker() {
+/**
+ * Sounds to read to: places, seen through a window, and steady noise. Tap again
+ * to stop. The nook has its own choice of places, so it leaves them out here.
+ */
+export default function SoundPicker({ places = true }) {
   const { current, volume, minutes } = useSound();
   const [adjustable] = useState(canSetVolume);
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-5 gap-2 sm:gap-3">
-        {PLACES.map((id) => <Place key={id} id={id} on={current === id} />)}
-      </div>
+      {places && (
+        <div className="grid grid-cols-5 gap-2 sm:gap-3">
+          {PLACES.map((id) => <Place key={id} id={id} on={current === id} />)}
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {AMBIANCES.filter((a) => !PLACES.includes(a.id)).map((a) => (
-          <Chip key={a.id} active={current === a.id} aria-pressed={current === a.id} className="min-h-10" onClick={() => sound.toggle(a.id)}>{a.label}</Chip>
+          <Chip key={a.id} active={current === a.id} aria-pressed={current === a.id} className="min-h-11" onClick={() => sound.toggle(a.id)}>{a.label}</Chip>
         ))}
       </div>
       {adjustable ? (

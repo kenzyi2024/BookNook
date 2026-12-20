@@ -4,8 +4,8 @@
   "description": "A cozy reading tracker — catalog books, log sessions, save quotes, and visualize your habits.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF7EF",
-  "theme_color": "#C05D22",
+  "background_color": "#F7EFDB",
+  "theme_color": "#635B3C",
   "icons": [
     { "src": "/favicon-192.png", "type": "image/png", "sizes": "192x192" },
     { "src": "/favicon-512.png", "type": "image/png", "sizes": "512x512" },

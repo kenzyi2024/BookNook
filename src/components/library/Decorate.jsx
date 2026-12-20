@@ -72,7 +72,7 @@ export default function Decorate({ decor, books, pickedId = null, onChange, onCl
               <div className="mt-4 flex flex-wrap items-end gap-x-2 gap-y-3">
                 <label className="block min-w-0 basis-full sm:basis-auto sm:flex-1">
                   <span className="block text-sm font-semibold text-ink mb-1.5">{decorName(item)} stands</span>
-                  <select value={place} onChange={(e) => move(Number(e.target.value))} className="w-full truncate bg-surface border border-stone-300 rounded-full px-4 py-2.5 text-sm font-semibold text-ink">
+                  <select value={place} onChange={(e) => move(Number(e.target.value))} className="w-full truncate bg-transparent border-b-[1.5px] border-ink rounded-none pl-1 pr-2 py-2.5 text-sm font-semibold text-ink">
                     {books.map((b, i) => <option key={b._id} value={i}>before {b.title}</option>)}
                     <option value={books.length}>after the last book</option>
                   </select>

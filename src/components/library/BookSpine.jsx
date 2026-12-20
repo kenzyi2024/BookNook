@@ -82,12 +82,12 @@ export default function BookSpine({ book, onSelect, onPersistCover, index = 0 })
       onFocus={showTip}
       onBlur={hideTip}
       aria-label={`Open ${book.title}`}
-      className="bn-shelve rounded-sm shadow-[2px_0_6px_rgba(0,0,0,0.35)] cursor-pointer hover:-translate-y-3 transition-transform duration-300 relative flex flex-col items-center"
+      className="bn-shelve bn-cloth rounded-sm shadow-[2px_0_6px_rgba(0,0,0,0.35)] cursor-pointer hover:-translate-y-3 transition-transform duration-300 relative flex flex-col items-center"
       style={{
         width: `${width}px`,
         height: `${height}px`,
         flexShrink: 0,
-        backgroundColor: shade,
+        '--c': shade,
         animationDelay: `${Math.min(index, 20) * 35}ms`,
       }}
     >
@@ -102,7 +102,7 @@ export default function BookSpine({ book, onSelect, onPersistCover, index = 0 })
       {/* vertical title only — author + detail live in the hover card */}
       <div className="flex-1 min-h-0 flex items-center justify-center py-2 px-0.5">
         <span
-          className="font-display font-bold text-white text-[13px] leading-tight tracking-wide drop-shadow-sm whitespace-nowrap overflow-hidden text-ellipsis"
+          className="font-display text-[#f3e6c4] text-[15px] leading-tight whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed', maxHeight: `${height - 70}px` }}
         >
           {book.title}
@@ -151,12 +151,12 @@ export default function BookSpine({ book, onSelect, onPersistCover, index = 0 })
                 <div className="w-full bg-stone-700 rounded-full h-1.5 mb-1 overflow-hidden">
                   <div className="bg-brand-400 h-1.5 rounded-full" style={{ width: `${progress}%` }} />
                 </div>
-                <div className="flex justify-between text-[10px] text-stone-400">
+                <div className="flex justify-between text-[12px] text-stone-400">
                   <span>{book.currentPage || 0} / {book.totalPages}</span>
                   <span>{progress}%</span>
                 </div>
                 {(book.startedAt || book.finishedAt) && (
-                  <p className="text-[10px] text-stone-400 mt-1 truncate">
+                  <p className="text-[12px] text-stone-400 mt-1 truncate">
                     {book.startedAt ? `Started ${formatReadingDate(book.startedAt, { month: 'short', day: 'numeric' })}` : ''}
                     {book.startedAt && book.finishedAt ? ' · ' : ''}
                     {book.finishedAt ? `Finished ${formatReadingDate(book.finishedAt, { month: 'short', day: 'numeric' })}` : ''}

@@ -1,7 +1,7 @@
 import LegalLayout from './LegalLayout';
 import { CONTACT_EMAIL } from '../../lib/contact';
 
-const LAST_UPDATED = 'December 16, 2026';
+const LAST_UPDATED = 'December 20, 2026';
 
 const H = ({ children }) => (
   <h2 className="font-display font-bold text-xl text-ink mt-8 mb-2">{children}</h2>
@@ -18,7 +18,7 @@ export default function PrivacyPolicy() {
 
       <H>What stays on your device</H>
       <P>
-        Your books, reading sessions, ratings, notes, quotes, journal, name, photo and settings are
+        Your books, reading sessions, ratings, notes, quotes, journal, companion chats, name, photo and settings are
         saved in your browser&rsquo;s storage on the device you use, and nowhere else. If you clear
         that storage or lose the device, we have no copy to give you, so please save a backup file
         from Settings. Backup files contain your notes, so keep them somewhere private.
@@ -36,6 +36,10 @@ export default function PrivacyPolicy() {
       <P>
         <strong>Book search and covers.</strong> Titles and authors are sent to Google Books and Open
         Library to find details and cover pictures, and covers load from their websites.
+      </P>
+      <P>
+        <strong>Flower pictures.</strong> The flowers on your Stats page load from the Cleveland Museum
+        of Art&rsquo;s website. Nothing about your books is sent.
       </P>
       <P>
         <strong>Visiting the website.</strong> Our host, Vercel, keeps standard server logs (such as

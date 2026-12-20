@@ -155,7 +155,7 @@ export default function NextRead({ books, onAdd, onOpenBook, question }) {
             <Choice label="Length" options={[['any', 'Any'], ['short', 'Short'], ['long', 'Long']]} value={form.length} onChange={(length) => setForm({ ...form, length })} />
             <label className="block flex-1 min-w-28 sm:max-w-56">
               <span className="block text-sm font-semibold text-ink mb-1.5">Genre</span>
-              <select value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} className="w-full truncate bg-surface border border-stone-300 rounded-full px-4 py-2.5 text-sm font-semibold text-ink">
+              <select value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} className="w-full truncate bg-transparent border-b-[1.5px] border-ink rounded-none pl-1 pr-2 py-2.5 text-sm font-semibold text-ink">
                 <option value="any">Any</option>
                 {GENRE_OPTIONS.filter((g) => g !== 'Other').map((g) => <option key={g}>{g}</option>)}
               </select>

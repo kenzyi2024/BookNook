@@ -3,30 +3,31 @@
  * an answer on a ruled page, or a year of books on shelves, in the app's own
  * colors and type.
  */
-import { THEMES, DEFAULT_THEME, mix } from './themes';
+import { THEMES, DEFAULT_THEME, PAPER, mix } from './themes';
 import { highlight } from './highlights';
 import { formatReadingDate } from './readingDates';
 
 export const WIDTH = 1080;
 export const SHAPES = { post: 1350, story: 1920 };
 
-const DISPLAY = '"Fraunces Variable", Georgia, serif';
-const TEXT = '"Inter Variable", system-ui, sans-serif';
+const DISPLAY = '"Booknook Figures", "IM Fell English", Georgia, serif';
+const TEXT = DISPLAY;
 const RTL = /\p{Script=Arabic}|\p{Script=Hebrew}/u;
 
 /** Canvas doesn't wait for web fonts, so load the ones this text needs first. */
 export const loadFonts = (text) =>
-  Promise.all([`600 60px ${DISPLAY}`, `400 60px ${DISPLAY}`, `500 34px ${TEXT}`].map((f) => document.fonts.load(f, text))).catch(() => {});
+  Promise.all([`60px ${DISPLAY}`].map((f) => document.fonts.load(f, text))).catch(() => {});
 
 function palette(themeId, night) {
-  const v = (THEMES[themeId] || THEMES[DEFAULT_THEME]).vars;
+  const theme = THEMES[themeId] || THEMES[DEFAULT_THEME];
+  const v = theme.vars;
   const b = (n) => v[`--color-brand-${n}`];
-  const wall = night ? mix('#140d0a', b(700), 0.55) : mix(v['--color-paper'], b(200), 0.62);
+  const wall = night ? mix('#140d0a', b(700), 0.55) : mix(PAPER, b(200), 0.62);
   const ink = night ? '#FBF3E6' : '#2B201A';
   return {
     wall, ink, night,
     soft: mix(ink, wall, 0.22),
-    wood: [b(400), b(500), b(600), b(700)],
+    wood: ['#A77F54', '#8D683F', '#7D5A3C', '#5B3D2A'],
     star: night ? '#F0BE62' : b(500),
     starOff: mix(ink, wall, 0.78),
     page: night ? '#FBF1DF' : '#FFFDF9',
@@ -36,6 +37,7 @@ function palette(themeId, night) {
     margin: '#DDA3A2',
     pot: b(500),
     cover: b(600),
+    cloths: theme.spines || [b(500), b(600), b(700), b(800)],
   };
 }
 
@@ -127,7 +129,7 @@ function drawBook(ctx, c, book, cover, x, foot, h) {
     ctx.drawImage(cover, x + (w - cover.width * scale) / 2, y + (h - cover.height * scale) / 2, cover.width * scale, cover.height * scale);
   } else if (h > 300) {
     ctx.fillStyle = '#FFFFFF';
-    const t = fit(ctx, book.title, { width: w - 70, height: h * 0.5, sizes: [46, 38, 32, 26], leading: 1.2, font: (s) => `600 ${s}px ${DISPLAY}` });
+    const t = fit(ctx, book.title, { width: w - 70, height: h * 0.5, sizes: [46, 38, 32, 26], leading: 1.2, font: (s) => `${s}px ${DISPLAY}` });
     ctx.textAlign = 'left';
     t.lines.forEach((line, i) => ctx.fillText(line, x + 42, foot - 36 - (t.lines.length - 1 - i) * t.size * 1.2));
   }
@@ -207,21 +209,21 @@ function drawBookCard(ctx, c, H, { book, cover, logo }) {
   const top = ledge + 32;
   const bottom = H - 190;
   const below = 62 + (book.rating ? 104 : 0) + 58; // author, stars, facts
-  const title = fit(ctx, book.title, { width: WIDTH - 200, height: Math.min(260, bottom - top - 30 - below), sizes: [84, 74, 64, 54, 46, 40], leading: 1.1, font: (s) => `600 ${s}px ${DISPLAY}` });
+  const title = fit(ctx, book.title, { width: WIDTH - 200, height: Math.min(260, bottom - top - 30 - below), sizes: [84, 74, 64, 54, 46, 40], leading: 1.1, font: (s) => `${s}px ${DISPLAY}` });
   const facts = [`${(book.totalPages || 0).toLocaleString()} pages`, book.finishedAt ? `finished ${formatReadingDate(book.finishedAt)}` : ''].filter(Boolean).join(', ');
   const parts = title.lines.length * title.size * 1.1 + below;
   let y = top + Math.max(30, (bottom - top - parts) / 2) + title.size * 0.9;
   ctx.textAlign = 'center';
   ctx.fillStyle = c.ink;
-  ctx.font = `600 ${title.size}px ${DISPLAY}`;
+  ctx.font = `${title.size}px ${DISPLAY}`;
   for (const line of title.lines) { ctx.fillText(line, WIDTH / 2, y); y += title.size * 1.1; }
   ctx.fillStyle = c.soft;
-  const by = fit(ctx, book.author, { width: WIDTH - 200, height: 50, sizes: [40, 34], leading: 1.2, font: (s) => `500 ${s}px ${TEXT}` });
+  const by = fit(ctx, book.author, { width: WIDTH - 200, height: 50, sizes: [40, 34], leading: 1.2, font: (s) => `${s}px ${TEXT}` });
   ctx.fillText(by.lines[0], WIDTH / 2, y);
   y += 62;
   if (book.rating) { drawStars(ctx, c, book.rating, WIDTH / 2, y - 22, 66); y += 104; }
   ctx.fillStyle = c.soft;
-  ctx.font = `500 32px ${TEXT}`;
+  ctx.font = `32px ${TEXT}`;
   ctx.fillText(facts, WIDTH / 2, y);
   drawLogo(ctx, c, logo, WIDTH / 2, H - 62, 84);
   return { cut: title.cut };
@@ -247,7 +249,7 @@ function drawYearCard(ctx, c, H, { year, covers, logo, favorite }) {
   const first = finished.length - n; // the latest ones, if they don't all fit
   ctx.textAlign = 'center';
   ctx.fillStyle = c.ink;
-  ctx.font = `600 96px ${DISPLAY}`;
+  ctx.font = `96px ${DISPLAY}`;
   const top = H > 1500 ? 200 : 100;
   ctx.fillText(`My ${year.year} in books`, WIDTH / 2, top + 70);
 
@@ -263,7 +265,7 @@ function drawYearCard(ctx, c, H, { year, covers, logo, favorite }) {
     let x = (WIDTH - (count * w + (count - 1) * 18)) / 2;
     for (let i = 0; i < count; i++) {
       const k = first + r * perRow + i;
-      drawBook(ctx, { ...c, cover: c.wood[k % 4] }, finished[k], covers[k], x, y, h);
+      drawBook(ctx, { ...c, cover: c.cloths[k % c.cloths.length] }, finished[k], covers[k], x, y, h);
       x += w + 18;
     }
     y += h + 62;
@@ -272,11 +274,11 @@ function drawYearCard(ctx, c, H, { year, covers, logo, favorite }) {
   const num = (v) => v.toLocaleString();
   ctx.textAlign = 'center';
   ctx.fillStyle = c.ink;
-  ctx.font = `600 52px ${DISPLAY}`;
+  ctx.font = `52px ${DISPLAY}`;
   ctx.fillText(`${num(finished.length)} book${finished.length === 1 ? '' : 's'}, ${num(year.pages)} pages`, WIDTH / 2, H - 236);
   if (favorite) {
     ctx.fillStyle = c.soft;
-    const t = fit(ctx, `Favorite: ${favorite}`, { width: WIDTH - 200, height: 50, sizes: [36, 32], leading: 1.2, font: (s) => `500 ${s}px ${TEXT}` });
+    const t = fit(ctx, `Favorite: ${favorite}`, { width: WIDTH - 200, height: 50, sizes: [36, 32], leading: 1.2, font: (s) => `${s}px ${TEXT}` });
     ctx.fillText(t.lines[0], WIDTH / 2, H - 178);
   }
   drawLogo(ctx, c, logo, WIDTH / 2, H - 52, 78);
@@ -297,11 +299,11 @@ function drawPageCard(ctx, c, H, { book, cover, logo, text, question, color, pag
   let top = sheet.y + 36;
   let asked = null;
   if (question) {
-    asked = fit(ctx, question, { width, height: sheet.h * 0.34, sizes: [38, 34, 30, 27], leading: 1.35, font: (s) => `500 ${s}px ${TEXT}` });
+    asked = fit(ctx, question, { width, height: sheet.h * 0.34, sizes: [38, 34, 30, 27], leading: 1.35, font: (s) => `${s}px ${TEXT}` });
     top += asked.lines.length * asked.size * 1.35 + 34;
   }
   const leading = 1.5;
-  const body = fit(ctx, text, { width, height: sheet.y + sheet.h - 30 - top, sizes: [78, 68, 60, 52, 46, 40, 35, 31], leading, font: (s) => `400 ${s}px ${DISPLAY}` });
+  const body = fit(ctx, text, { width, height: sheet.y + sheet.h - 30 - top, sizes: [78, 68, 60, 52, 46, 40, 35, 31], leading, font: (s) => `${s}px ${DISPLAY}` });
   const step = body.size * leading;
 
   ctx.save();
@@ -329,10 +331,10 @@ function drawPageCard(ctx, c, H, { book, cover, logo, text, question, color, pag
   ctx.direction = rtl ? 'rtl' : 'ltr';
   if (asked) {
     ctx.fillStyle = c.pageSoft;
-    ctx.font = `500 ${asked.size}px ${TEXT}`;
+    ctx.font = `${asked.size}px ${TEXT}`;
     asked.lines.forEach((line, i) => ctx.fillText(line, start, sheet.y + 36 + asked.size * (1.05 + i * 1.35)));
   }
-  ctx.font = `400 ${body.size}px ${DISPLAY}`;
+  ctx.font = `${body.size}px ${DISPLAY}`;
   body.lines.forEach((line, i) => {
     const y = first + i * step;
     if (color && line) {
@@ -349,14 +351,14 @@ function drawPageCard(ctx, c, H, { book, cover, logo, text, question, color, pag
   const w = drawBook(ctx, c, book, cover, 110, ledge, small);
   const x = 110 + w + 44;
   ctx.textAlign = 'left';
-  const title = fit(ctx, book.title, { width: WIDTH - x - 90, height: small - 70, sizes: [46, 40, 34, 30], leading: 1.15, font: (s) => `600 ${s}px ${DISPLAY}` });
-  const by = fit(ctx, `${book.author}${page ? `, page ${page}` : ''}`, { width: WIDTH - x - 90, height: 44, sizes: [32, 28], leading: 1.2, font: (s) => `500 ${s}px ${TEXT}` });
+  const title = fit(ctx, book.title, { width: WIDTH - x - 90, height: small - 70, sizes: [46, 40, 34, 30], leading: 1.15, font: (s) => `${s}px ${DISPLAY}` });
+  const by = fit(ctx, `${book.author}${page ? `, page ${page}` : ''}`, { width: WIDTH - x - 90, height: 44, sizes: [32, 28], leading: 1.2, font: (s) => `${s}px ${TEXT}` });
   let y = ledge - 34;
   ctx.fillStyle = c.soft;
   ctx.fillText(by.lines[0], x, y);
   y -= 52;
   ctx.fillStyle = c.ink;
-  ctx.font = `600 ${title.size}px ${DISPLAY}`;
+  ctx.font = `${title.size}px ${DISPLAY}`;
   [...title.lines].reverse().forEach((line) => { ctx.fillText(line, x, y); y -= title.size * 1.15; });
   drawLogo(ctx, c, logo, WIDTH / 2, H - 44, 78);
   return { cut: body.cut };

@@ -15,8 +15,8 @@ const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'reading', label: 'Reading' },
   { id: 'read', label: 'Finished' },
-  { id: 'want_to_read', label: 'Want to Read' },
-  { id: 'dnf', label: 'DNF' },
+  { id: 'want_to_read', label: 'Want to read' },
+  { id: 'dnf', label: 'Set aside' },
 ];
 
 const VIEW_KEY = 'booknook_shelf_view';
@@ -85,9 +85,9 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
       </div>
 
       {/* Toolbar — one clean bar: filters + search + sort · view + more */}
-      <div className={`relative z-40 mb-4 flex-wrap items-center gap-2 ${books.length ? 'flex' : 'hidden'}`}>
+      <div className={`relative z-40 mb-7 flex-wrap items-center gap-x-4 gap-y-3 ${books.length ? 'flex' : 'hidden'}`}>
         {/* segmented status filters */}
-        <div className={`max-w-full overflow-x-auto no-scrollbar bg-surface border border-stone-200 rounded-full p-1 ${view === 'status' ? 'hidden' : 'inline-flex'}`}>
+        <div className={`w-[calc(100%+2rem)] sm:w-full -mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto no-scrollbar gap-x-5 ${view === 'status' ? 'hidden' : 'flex'}`}>
           {FILTERS.map((f) => {
             const count = f.id === 'all' ? books.length : books.filter((b) => b.status === f.id).length;
             const active = filter === f.id;
@@ -95,35 +95,34 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
               <button
                 key={f.id}
                 onClick={() => setFilter(f.id)}
-                className={`px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                  active ? 'bg-brand-500 text-white' : 'text-stone-600 hover:text-brand-600'
-                }`}
+                aria-pressed={active}
+                className={`min-h-11 shrink-0 whitespace-nowrap border-b-[3px] ${active ? 'border-brand-500' : 'border-transparent hover:border-stone-300'}`}
               >
-                {f.label} <span className={active ? 'text-white/70' : 'text-stone-400'}>{count}</span>
+                {f.label} ({count})
               </button>
             );
           })}
         </div>
 
         {/* search */}
-        <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" />
+        <div className="relative flex-1 min-w-40 sm:flex-none">
+          <Search size={17} className="absolute left-0.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search title or author"
+            placeholder="Search"
             aria-label="Search your library"
-            className="w-44 focus:w-56 transition-all bg-surface border border-stone-200 rounded-full pl-9 pr-3 py-2 text-sm text-ink placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-400"
+            className="w-full sm:w-56 min-h-11 bg-transparent border-b-[1.5px] border-ink rounded-none pl-7 pr-1 placeholder:text-stone-500 focus:outline-none focus:border-brand-500"
           />
         </div>
 
         {/* sort */}
         <div className="relative">
-          <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 pointer-events-none" />
+          <ArrowUpDown size={16} className="absolute left-0.5 top-1/2 -translate-y-1/2 text-stone-500 pointer-events-none" />
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="appearance-none text-sm font-medium text-stone-600 bg-surface border border-stone-200 rounded-full pl-9 pr-4 py-2 hover:border-brand-300 transition-colors cursor-pointer"
+            className="appearance-none min-h-11 max-w-44 truncate bg-transparent border-b-[1.5px] border-ink rounded-none pl-7 pr-2 cursor-pointer"
             aria-label="Sort books"
           >
             {SORT_OPTIONS.map((o) => (
@@ -134,7 +133,7 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
 
         {/* right cluster: view mode + overflow */}
         <div className="ml-auto flex items-center gap-2">
-          <div role="group" aria-label="Shelf view" className="inline-flex bg-surface border border-stone-200 rounded-full p-1">
+          <div role="group" aria-label="Shelf view" className="inline-flex border-[1.5px] border-ink rounded-[4px] overflow-hidden divide-x-[1.5px] divide-ink">
             {VIEWS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -142,9 +141,9 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
                 title={label}
                 aria-label={label}
                 aria-pressed={view === id}
-                className={`p-2 rounded-full transition-colors ${view === id ? 'bg-brand-500 text-white' : 'text-stone-600 hover:text-brand-600'}`}
+                className={`w-11 h-11 grid place-items-center ${view === id ? 'bg-ink text-paper' : 'hover:bg-stone-300/40'}`}
               >
-                <Icon size={16} />
+                <Icon size={18} />
               </button>
             ))}
           </div>
@@ -162,7 +161,7 @@ export default function LibraryView({ books, onSelect, onAdd, onFindNext, onTogg
       {books.length === 0 ? (
         <EmptyLibrary onAdd={onAdd} onFindNext={onFindNext} onLoadSample={!sampleLoaded ? onToggleSample : undefined} />
       ) : searched.length === 0 ? (
-        <div className="text-stone-400 italic py-10">
+        <div className="text-stone-600 italic py-10">
           {query ? `No books match “${query}”.` : 'No books in this filter — try another tab.'}
         </div>
       ) : (

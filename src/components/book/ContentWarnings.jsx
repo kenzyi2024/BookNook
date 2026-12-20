@@ -67,7 +67,7 @@ function Editor({ book, list, onUpdate, onDone }) {
             <li key={w.name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
               <span className="min-w-0 flex-1 basis-36 break-words font-semibold text-ink">{w.name}</span>
               <span className="flex items-center">
-                <span role="radiogroup" aria-label={`How strong: ${w.name}`} className="flex rounded-full border border-stone-300 bg-surface p-0.5">
+                <span role="radiogroup" aria-label={`How strong: ${w.name}`} className="flex rounded-[4px] border-[1.5px] border-ink overflow-hidden">
                   {LEVELS.map((l) => (
                     <label key={l.key} className="cursor-pointer">
                       <input
@@ -77,7 +77,7 @@ function Editor({ book, list, onUpdate, onDone }) {
                         checked={w.level === l.key}
                         onChange={() => onUpdate({ contentWarnings: list.map((x) => (x === w ? { ...x, level: l.key } : x)) })}
                       />
-                      <span className="flex items-center min-h-10 px-3 rounded-full text-sm font-semibold text-stone-600 peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:outline-2 outline-brand-500 outline-offset-2">{l.label}</span>
+                      <span className="flex items-center min-h-11 px-3 text-sm peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 outline-brand-500 -outline-offset-4">{l.label}</span>
                     </label>
                   ))}
                 </span>

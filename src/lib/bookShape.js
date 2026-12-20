@@ -19,6 +19,9 @@ const image = (v) => (typeof v === 'string' && /^(https:\/\/|data:image\/)/.test
 
 const entryDate = (v) => (isDate(v) ? v : new Date(0).toISOString());
 
+/** How something was written: by hand in the notebook, or on the typewriter. */
+const how = oneOf(['hand', 'typed'], '');
+
 const shape = {
   title: text(),
   author: text('Unknown Author'),
@@ -44,8 +47,8 @@ const shape = {
   sessions: list(
     object({ date: entryDate, endPage: number(), pagesRead: number(), percent: number(), minutes: number(), format: text('page') })
   ),
-  journalEntries: list(object({ date: entryDate, text: text() })),
-  quotes: list(object({ date, page: number(), text: text(), note: text(), tags: list(text()), color: text() })),
+  journalEntries: list(object({ date: entryDate, text: text(), how })),
+  quotes: list(object({ date, page: number(), text: text(), note: text(), tags: list(text()), color: text(), how })),
   seminarChat: list(object({ role: oneOf(['user', 'ai'], 'user'), content: text() })),
   reflection: object({
     stage: number(),

@@ -15,8 +15,8 @@ import ReadingLog from './ReadingLog';
 import ReadingTimer from './ReadingTimer';
 import ShareCard from './ShareCard';
 import { useCover } from '../../hooks/useCover';
+import { useSitting } from '../../hooks/useSitting';
 import { refreshCover } from '../../lib/covers';
-import { logPage } from '../../lib/progress';
 import { datesForStatus, filledMessage, formatReadingDate, readingDays } from '../../lib/readingDates';
 import { isDue } from '../../lib/reflections';
 import { STATUS_OPTIONS } from '../../lib/status';
@@ -81,7 +81,7 @@ export default function BookDetailView({ book, books = [], onUpdate, onPersistCo
             id="book-status"
             value={book.status}
             onChange={(e) => setStatus(e.target.value)}
-            className="mt-3 max-w-full bg-surface border border-stone-300 rounded-full pl-3.5 pr-2 py-2 text-sm font-semibold text-ink"
+            className="mt-3 max-w-full bg-transparent border-b-[1.5px] border-ink rounded-none pl-1 pr-2 py-2 text-sm font-semibold text-ink"
           >
             {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -180,15 +180,9 @@ function Rating({ book, onUpdate }) {
 
 /** Logging a page or timing a sitting. The timer sits outside the form so its buttons can't submit it. */
 function Reading({ book, onUpdate, talk }) {
-  const toast = useToast();
   const [timing, setTiming] = useState(false);
   const timer = loadTimer(book._id);
-  const log = async (minutes, page) => {
-    const { updates, filled } = logPage(book, page ?? book.currentPage ?? 0, { minutes });
-    const ok = await onUpdate(updates);
-    if (ok !== false) toast.success(filled.length ? filledMessage(filled) : `Saved ${minutes} minute${minutes === 1 ? '' : 's'} of reading.`);
-    return ok;
-  };
+  const log = useSitting(book, onUpdate);
   return (
     <>
       <QuickLog book={book} onUpdate={onUpdate} bar={false}>

@@ -46,7 +46,7 @@ export default function ReadingLog({ book, onUpdate }) {
         {sessions.length > 0 && (
           <ul>
             {sessions.slice(0, all ? undefined : FEW).map(({ s, index }) => (
-              <li key={`${s.date}-${index}`} className="flex items-center gap-3 border-b border-stone-200 py-1.5 tabular-nums">
+              <li key={`${s.date}-${index}`} className="flex items-center gap-3 border-b border-stone-300/70 tabular-nums">
                 <span className="w-16 shrink-0 text-stone-600">{fmtShortDate(s.date)}</span>
                 <span className="flex-1 min-w-0 text-ink">
                   {s.format === 'audio' && <Headphones size={14} className="inline -mt-0.5 mr-1.5 text-stone-500" aria-label="Audiobook" />}
@@ -56,7 +56,7 @@ export default function ReadingLog({ book, onUpdate }) {
                 <button
                   onClick={() => remove('Sitting removed.', { sessions: book.sessions.filter((x) => x !== s) }, (b) => ({ sessions: insertAt(b.sessions, index, s) }))}
                   aria-label={`Remove the sitting on ${fmtShortDate(s.date)}`}
-                  className="p-2.5 -mr-2.5 text-stone-500 hover:text-status-dnf"
+                  className="shrink-0 w-11 h-11 -mr-2.5 grid place-items-center text-stone-500 hover:text-status-dnf"
                 >
                   <Trash2 size={15} />
                 </button>

@@ -22,7 +22,7 @@ export default function NotFound() {
         </p>
         <a
           href="/"
-          className="mt-8 inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-full transition-colors"
+          className="mt-8 inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-[4px] transition-colors"
         >
           Back to BookNook
         </a>

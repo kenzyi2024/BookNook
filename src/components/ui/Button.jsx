@@ -4,34 +4,31 @@
  *
  *   variant: primary | secondary | soft | ghost | danger
  *   size:    sm | md | lg | icon
- *   pill:    true → rounded-full (default), false → rounded-xl
  */
 
 const VARIANTS = {
-  primary: 'bg-brand-500 text-white hover:bg-brand-600 shadow-sm',
-  secondary: 'bg-surface border border-stone-200 text-stone-600 hover:border-brand-300',
-  soft: 'bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100',
-  ghost: 'text-stone-500 hover:text-brand-600 hover:bg-stone-100',
-  danger: 'text-status-dnf hover:bg-red-50',
+  primary: 'bn-cloth [--c:var(--color-brand-500)] hover:[--c:var(--color-brand-600)] text-white',
+  secondary: 'bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--color-stone-300)] hover:shadow-[inset_0_0_0_1.5px_currentColor]',
+  soft: 'text-ink shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-brand-100',
+  ghost: 'text-stone-600 hover:text-ink underline underline-offset-4 decoration-1',
+  danger: 'text-status-dnf underline underline-offset-4 decoration-1',
 };
 
 const SIZES = {
-  sm: 'px-3.5 py-1.5 text-sm',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-5 py-3 text-base',
+  sm: 'px-3.5 min-h-11 text-sm',
+  md: 'px-4 min-h-11 text-base',
+  lg: 'px-5 min-h-12 text-base',
   icon: 'p-2',
 };
 
 export default function Button({
   variant = 'primary',
   size = 'md',
-  pill = true,
   className = '',
   as: As = 'button',
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none';
-  const radius = pill ? 'rounded-full' : 'rounded-xl';
-  return <As className={`${base} ${radius} ${SIZES[size]} ${VARIANTS[variant]} ${className}`} {...props} />;
+    'inline-flex items-center justify-center gap-2 rounded-[4px] transition-[background-color,box-shadow,scale] active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none';
+  return <As className={`${base} ${SIZES[size]} ${VARIANTS[variant]} ${className}`} {...props} />;
 }

@@ -11,7 +11,7 @@ import { mergeLibraries } from './libraryFile';
 
 const DB_NAME = 'booknook-library';
 const BOOKS = 'books';
-const META = 'meta'; // 'profile', 'chat', 'lastBackupAt', 'beforeImport'
+const META = 'meta'; // 'profile', 'chats', 'lastBackupAt', 'beforeImport'
 
 // Looking up a cover isn't the reader changing a book, so it doesn't count as
 // a newer version when two devices are merged.
@@ -78,6 +78,17 @@ export function onOtherTabChange(fn) {
 
 const newestFirst = (books) => books.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
 
+/** The saved chats. The single chat kept by older versions becomes the first of them. */
+async function readChats(meta) {
+  const saved = await ask(meta.get('chats'));
+  if (saved) return [...saved].sort((a, b) => (a.at < b.at ? 1 : -1));
+  const old = await ask(meta.get('chat'));
+  const chats = old?.messages?.length ? [{ id: newId(), bookId: old.bookId || null, title: '', at: new Date().toISOString(), messages: old.messages }] : [];
+  await ask(meta.put(chats, 'chats'));
+  await ask(meta.delete('chat'));
+  return chats;
+}
+
 export const library = {
   all: () => transact('readonly', async (books) => newestFirst(await ask(books.getAll()))),
 
@@ -132,9 +143,25 @@ export const library = {
       return next;
     }),
 
-  /** The companion chat: { messages, bookId }. Kept on this device like everything else. */
-  chat: () => transact('readonly', async (_, meta) => (await ask(meta.get('chat'))) || { messages: [], bookId: null }),
-  saveChat: (chat) => transact('readwrite', (_, meta) => ask(meta.put(chat, 'chat'))),
+  /**
+   * Every chat with the companion, the latest first: { id, bookId, title, at,
+   * messages }. `title` is the book's, in case it leaves the shelf. They're kept
+   * on this device like everything else.
+   */
+  chats: () => transact('readwrite', (_, meta) => readChats(meta)),
+  /** Save a new chat, or the latest of one that's already there. */
+  saveChat: (chat) =>
+    transact('readwrite', async (_, meta) => {
+      const next = [chat, ...(await readChats(meta)).filter((c) => c.id !== chat.id)];
+      await ask(meta.put(next, 'chats'));
+      return next;
+    }),
+  deleteChat: (id) =>
+    transact('readwrite', async (_, meta) => {
+      const next = (await readChats(meta)).filter((c) => c.id !== id);
+      await ask(meta.put(next, 'chats'));
+      return next;
+    }),
 
   lastBackupAt: () => transact('readonly', async (_, meta) => (await ask(meta.get('lastBackupAt'))) || null),
   markBackedUp: () => transact('readwrite', (_, meta) => ask(meta.put(new Date().toISOString(), 'lastBackupAt'))),

@@ -11,7 +11,7 @@ const DARK_KEY = 'booknook_dark';
 const HIDE_REFLECT_KEY = 'booknook_hide_reflect';
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => localStorage.getItem(KEY) || DEFAULT_THEME);
+  const [theme, setThemeState] = useState(() => (THEMES[localStorage.getItem(KEY)] ? localStorage.getItem(KEY) : DEFAULT_THEME));
   const [dark, setDarkState] = useState(() => localStorage.getItem(DARK_KEY) === '1');
   const [hideReflections, setHideReflectionsState] = useState(() => localStorage.getItem(HIDE_REFLECT_KEY) === '1');
 
@@ -19,8 +19,9 @@ export function ThemeProvider({ children }) {
     applyTheme(theme, dark);
   }, [theme, dark]);
 
-  const setTheme = useCallback((id) => {
-    if (!THEMES[id]) return;
+  // A theme that's no longer offered (terracotta, the old default) becomes the new default.
+  const setTheme = useCallback((wanted) => {
+    const id = THEMES[wanted] ? wanted : DEFAULT_THEME;
     localStorage.setItem(KEY, id);
     setThemeState(id);
   }, []);

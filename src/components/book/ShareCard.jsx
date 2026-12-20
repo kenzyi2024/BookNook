@@ -3,7 +3,7 @@ import Sheet from '../ui/Sheet';
 import PictureMaker from '../ui/PictureMaker';
 import { loadCover, loadImage } from '../../lib/coverImage';
 import { loadFonts, pictureName, questionForCard } from '../../lib/shareCard';
-import logoUrl from '../../assets/logo.png';
+import logoUrl from '../../assets/logo.svg';
 
 const HEADINGS = { book: 'Share this book', quote: 'Share this quote', reflection: 'Share this thought' };
 

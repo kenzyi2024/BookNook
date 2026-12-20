@@ -7,11 +7,11 @@ export default function Choice({ label, options, value, onChange }) {
   return (
     <fieldset>
       <legend className="text-sm font-semibold text-ink mb-1.5">{label}</legend>
-      <div className="inline-flex rounded-full border border-stone-300 bg-surface p-0.5">
+      <div className="inline-flex rounded-[4px] border-[1.5px] border-ink overflow-hidden divide-x-[1.5px] divide-ink">
         {options.map(([id, text]) => (
           <label key={text} className="cursor-pointer">
             <input type="radio" name={name} className="peer sr-only" checked={value === id} onChange={() => onChange(id)} />
-            <span className="flex items-center min-h-10 px-3 sm:px-4 rounded-full text-sm font-semibold text-stone-600 peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:outline-2 outline-brand-500 outline-offset-2">{text}</span>
+            <span className="flex items-center min-h-11 px-3 sm:px-4 text-sm text-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 outline-brand-500 -outline-offset-4">{text}</span>
           </label>
         ))}
       </div>

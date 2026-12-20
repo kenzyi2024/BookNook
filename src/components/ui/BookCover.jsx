@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { isImageReady, isImageFailed, markImageLoaded, markImageFailed } from '../../lib/imageCache';
 
 /**
- * A book cover that always looks intentional. A branded, spine-tinted placeholder
+ * A book cover that always looks intentional. A cloth binding, stamped
  * (with the title) holds the cover's exact box from the first paint, so nothing
  * shifts or collapses; the real cover appears over it once decoded; a failed or
  * missing image keeps the placeholder. A reader never sees a blank box, a
@@ -22,7 +22,7 @@ export default function BookCover({
   className = '',
   rounded = 'rounded-md',
   showTitle = true,
-  titleClass = 'text-[10px]',
+  titleClass = 'text-[11px]',
   priority = 'auto',
   style,
 }) {
@@ -47,17 +47,13 @@ export default function BookCover({
 
   return (
     <div
-      className={`relative overflow-hidden ${rounded} ${tintClass} ${className}`}
+      className={`bn-cover relative overflow-hidden ${rounded} ${tintClass} ${className}`}
       style={shade ? { ...style, backgroundColor: shade } : style}
     >
-      {/* Branded placeholder — a spine sliver + the title, so it reads as a cover. */}
+      {/* The binding: cloth with a ruled frame and the title. */}
       <div className={`absolute inset-0 ${fade} ${placeholderVisible ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!placeholderVisible}>
-        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-black/20" />
-        {showTitle ? (
-          <span className={`absolute inset-x-0 bottom-0 px-1.5 pb-1 text-white/95 font-display font-semibold leading-tight line-clamp-3 drop-shadow ${titleClass}`}>
-            {book?.title}
-          </span>
-        ) : null}
+        <span className="bn-binding" />
+        {showTitle ? <span className={`bn-binding-title ${titleClass}`}><span className="line-clamp-5">{book?.title}</span></span> : null}
       </div>
 
       {showImg ? (

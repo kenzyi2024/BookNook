@@ -43,6 +43,7 @@ export default function App() {
   const [settings, setSettings] = useState(''); // '' | 'open' | 'library'
   const [activeTab, setActiveTab] = useState('home');
   const [opening, setOpening] = useState(null); // a chat another screen asked for
+  const [visit, setVisit] = useState(0); // tapping a tab again starts it afresh
   // The open book is looked up from `books` by id, so it always reflects the
   // latest saved/optimistic state (and closes itself if the book disappears).
   const [selectedId, setSelectedId] = useState(null);
@@ -96,7 +97,7 @@ export default function App() {
     setSelectedId(book);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
-  const goTo = useCallback((tab) => { setOpening(null); show(tab, null); }, [show]);
+  const goTo = useCallback((tab) => { setOpening(null); setVisit((n) => n + 1); show(tab, null); }, [show]);
   const openBook = useCallback((book) => book && show(activeTab, book._id), [show, activeTab]);
   const openAdd = () => {
     window.history.pushState({ ...window.history.state, add: 'find' }, '');
@@ -143,7 +144,9 @@ export default function App() {
       return b;
     }));
     try {
-      await api.updateBook(id, updates);
+      // When it changed decides which book is in hand, so take that from the saved copy.
+      const { updatedAt } = await api.updateBook(id, updates);
+      setBooks((prev) => prev.map((b) => (b._id === id ? { ...b, updatedAt } : b)));
       return true;
     } catch (err) {
       if (prior) {
@@ -276,7 +279,7 @@ export default function App() {
         user={user}
       />
 
-      <main className="max-w-6xl mx-auto p-4 sm:p-6 pb-32 md:pb-20">
+      <main className="max-w-6xl mx-auto overflow-x-clip p-4 sm:p-6 pb-32 md:pb-20">
         {!selectedBook && activeTab === 'home' && <BackupReminder books={books} onOpen={() => setSettings('library')} />}
         <Suspense fallback={<div className="py-20 flex justify-center"><BookLoader /></div>}>
           {selectedBook ? (
@@ -318,7 +321,7 @@ export default function App() {
               onPersistCover={persistCover}
             />
           ) : activeTab === 'companion' ? (
-            <CompanionView key={opening?.id || 0} books={books} onAdd={handleAddBook} onOpenBook={openBook} opening={opening} />
+            <CompanionView key={`${visit}-${opening?.id || 0}`} books={books} onAdd={handleAddBook} onOpenBook={openBook} opening={opening} />
           ) : activeTab === 'quotes' ? (
             <Journal
               books={books}
@@ -330,7 +333,7 @@ export default function App() {
               onAsk={ask}
             />
           ) : (
-            <MetricsView books={books} onOpen={openBook} onAsk={ask} />
+            <MetricsView books={books} onOpen={openBook} onAsk={ask} onUpdateBook={handleUpdateBook} />
           )}
         </Suspense>
       </main>

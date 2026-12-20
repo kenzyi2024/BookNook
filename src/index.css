@@ -1,103 +1,223 @@
-/* Fonts (Fraunces for display, Inter for text) ship with the app; see main.jsx. */
+/* Fonts ship with the app; see assets/fonts.css. */
 @import "tailwindcss";
+/* `dark:` follows the lamp, not the device. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
   Design tokens (Tailwind v4 @theme).
-  Everything reads from here, so the palette can be changed in one place instead
-  of the arbitrary [#C05D22] values scattered through the old markup.
+  Everything reads from here, so the palette, type and corners can be changed in
+  one place. lib/themes.js overrides the brand colors, and the rest at night.
 */
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces Variable', 'Noto Serif', ui-serif, Georgia, serif;
+  --font-sans: 'Booknook Figures', 'IM Fell English', Georgia, 'Noto Serif', serif;
+  --font-display: 'Booknook Figures', 'IM Fell English', Georgia, 'Noto Serif', serif;
+  --font-script: 'Petit Formal Script', 'Snell Roundhand', cursive;
+  --font-hand: 'La Belle Aurore', 'Bradley Hand', cursive;
+  --font-typed: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
+
+  /* IM Fell runs small, so every size is a step larger than Tailwind's. */
+  --text-xs: 1rem;        --text-xs--line-height: 1.35;
+  --text-sm: 1.0625rem;   --text-sm--line-height: 1.4;
+  --text-base: 1.125rem;  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;     --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;      --text-xl--line-height: 1.25;
+  --text-2xl: 1.75rem;    --text-2xl--line-height: 1.2;
+  --text-3xl: 2.125rem;   --text-3xl--line-height: 1.15;
+  --text-4xl: 2.625rem;   --text-4xl--line-height: 1.1;
+
+  /* Paper is cut square. */
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 5px;
 
   /* Surfaces */
-  --color-paper: #FBF7EF;   /* app background */
-  --color-surface: #FFFFFF; /* cards */
-  --color-ink: #241F1C;     /* primary text */
+  --color-white: #FFF6E4;   /* text on color */
+  --color-paper: #F7EFDB;   /* app background */
+  --color-surface: #FFFAF0; /* cards */
+  --color-ink: #2B2620;     /* primary text */
+  --color-heading: #2C4733;
+  --color-cream: #F7EFDB;   /* text on cloth, day and night */
 
-  /* Brand — terracotta */
-  --color-brand-50:  #FBF1EA;
-  --color-brand-100: #F6E1D0;
-  --color-brand-200: #EAC0A0;
-  --color-brand-300: #DD9E72;
-  --color-brand-400: #CE7A45;
-  --color-brand-500: #C05D22;
-  --color-brand-600: #A34B18;
-  --color-brand-700: #833B12;
-  --color-brand-800: #632C0D;
-  --color-brand-900: #4A2109;
+  /* Brand: burgundy */
+  --color-brand-50:  #F6ECDF;
+  --color-brand-100: #EEDCCD;
+  --color-brand-200: #D9B5AA;
+  --color-brand-300: #BC8283;
+  --color-brand-400: #97505B;
+  --color-brand-500: #6B2433;
+  --color-brand-600: #571B29;
+  --color-brand-700: #5F1E2D;
+  --color-brand-800: #47161F;
+  --color-brand-900: #330F17;
 
-  /* Sequential ramp for the genre bar chart (single hue, light→dark) */
-  --color-viz-1: #EAC0A0;
-  --color-viz-2: #DD9E72;
-  --color-viz-3: #CE7A45;
-  --color-viz-4: #C05D22;
-  --color-viz-5: #A34B18;
+  /* Warm grays, like ink thinned with water */
+  --color-stone-50:  #FBF6E9;
+  --color-stone-100: #F1E8D2;
+  --color-stone-200: #E2D5B8;
+  --color-stone-300: #C9B995;
+  --color-stone-400: #7E7157;
+  --color-stone-500: #675C46;
+  --color-stone-600: #564D3D;
+  --color-stone-700: #41392C;
+  --color-stone-800: #4C3526;
+  --color-stone-900: #241810;
+
+  /* Bindings a reader can pick for a book (SPINE_COLORS in lib/status.js) */
+  --color-amber-700:   #8A6A2F;
+  --color-red-800:     #6B2433;
+  --color-blue-800:    #3E566B;
+  --color-emerald-800: #2C4733;
+  --color-purple-900:  #4D3249;
+  --color-slate-800:   #3B4248;
+  --color-teal-700:    #48686A;
+  --color-orange-800:  #8A4B35;
 
   /* Status accents (reading / finished / want / dnf) */
-  --color-status-reading:  #C05D22;
-  --color-status-read:     #2F855A;
-  --color-status-want:     #3B6FB0;
-  --color-status-dnf:      #B23A48;
+  --color-status-reading:  #8A4B35;
+  --color-status-read:     #3F6443;
+  --color-status-want:     #3E6466;
+  --color-status-dnf:      #8C2B2B;
 }
+
+:root {
+  --paper-tex: url('./assets/tex/paper.webp');
+  --cloth-tex: url('./assets/tex/cloth.webp');
+  --cloth: #635B3C;
+  --card: #FFFAF0;
+  --pen: #23405A;         /* the ink of handwriting */
+  --lamp: 0;
+  --bar: 3.75rem;         /* height of the top bar */
+
+  /* The nook illustration. The chair and spines come from the theme. */
+  --nook-wall: #F3ECD9;
+  --nook-stripe: #A9C3BF;
+  --nook-floor: #8A6A4A;
+  --nook-trim: #FBF5E4;
+  --nook-dark: #33231B;
+  --nook-chair: #2C4733;
+  --nook-chair-soft: #47654B;
+  --nook-rug: #6B2433;
+  --machine: #DCCB93;     /* the typewriter's enamel */
+  --machine-deep: #C2AF73;
+  --kraft: #EAD9AE;       /* paper around the bouquet */
+}
+.dark {
+  --card: #3A2D22;
+  --pen: #CFE0E0;
+  --lamp: 1;
+  --nook-wall: #8D7452;
+  --nook-stripe: #5D6656;
+  --nook-floor: #4D3524;
+  --nook-trim: #A98A5C;
+  --nook-dark: #1A110C;
+  --machine: #B39F68;
+  --machine-deep: #8F7C4A;
+  --kraft: #8A7148;
+}
+@media (min-width: 48rem) { :root { --bar: 4.5rem; } }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding: 6rem 0;
+  background: var(--color-paper);
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* The nook illustration, drawn from the chosen theme. The spine shades stay the
-   same in light and dark, so the furniture keeps its color at night. */
-:root {
-  --nook-wall: color-mix(in oklab, var(--color-brand-200) 62%, var(--color-paper));
-  --nook-floor: color-mix(in oklab, var(--color-brand-400) 62%, var(--color-brand-200));
-  --nook-trim: var(--color-paper);
-  --nook-rug: var(--color-brand-700);
-  --nook-chair: var(--color-brand-600);
-  --nook-chair-soft: var(--color-brand-500);
-  --nook-shade: var(--color-brand-50);
-  --nook-ink: var(--color-brand-900);
-  --nook-cat: #3a302b;
+body {
+  margin: 0;
+  background: var(--paper-tex) var(--color-paper);
+  background-blend-mode: multiply;
+  color: var(--color-ink);
+  font: 1.125rem/1.5 var(--font-sans);
+  font-synthesis-weight: none; /* these faces have one weight; don't smear them */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
-.dark {
-  --nook-wall: color-mix(in oklab, var(--spine-4) 55%, #140d0a);
-  --nook-floor: color-mix(in oklab, var(--spine-5) 45%, #0d0806);
-  --nook-trim: color-mix(in oklab, var(--spine-6) 45%, #2a1d16);
-  --nook-rug: color-mix(in oklab, var(--spine-3) 70%, #140d0a);
-  --nook-chair: var(--spine-3);
-  --nook-chair-soft: var(--spine-2);
-  --nook-shade: var(--spine-6);
-  --nook-ink: #0d0806;
-  --nook-cat: #17110f;
+button { cursor: pointer; touch-action: manipulation; }
+:where(h1, h2, h3) { color: var(--color-heading); }
+
+/* Every sheet of paper has its grain. */
+.bg-paper { background-image: var(--paper-tex); background-blend-mode: multiply; }
+.bg-surface { background-image: var(--paper-tex); background-blend-mode: multiply; }
+
+/* Form fields stay smooth, so what's typed is easy to read. */
+:is(input, select, textarea).bg-surface { background-image: none; }
+
+/* The light of the lamp, over the whole page. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(80% 50% at 34% 30%, #ffc56b2e, transparent 70%);
+  opacity: var(--lamp);
+  transition: opacity 0.8s;
+  mix-blend-mode: screen;
 }
-.bn-cat { animation: bn-breathe 5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
-/* Outside the window while a background sound plays. */
+
+/* Bookcloth: the bar, buttons and bindings. Set --c for its color. */
+.bn-cloth { background: var(--cloth-tex) var(--c, var(--cloth)); background-blend-mode: multiply; }
+
+/* Chapter titles: heavier strokes and a worn, stamped edge, written on as they appear. */
+.bn-title {
+  font-family: var(--font-script);
+  font-weight: 400;
+  color: var(--color-heading);
+  -webkit-text-stroke: 0.022em currentColor;
+  paint-order: stroke fill;
+  filter: url(#bn-stamp);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  font-size: 2.5rem;
+  padding-left: 0.08em;
+  animation: bn-write 1.2s cubic-bezier(0.5, 0.1, 0.3, 1) backwards;
+}
+@keyframes bn-write {
+  from { clip-path: inset(-30% 100% -40% -10%); }
+  to { clip-path: inset(-30% -12% -40% -10%); }
+}
+@media (min-width: 48rem) { .bn-title { font-size: 3.5rem; } }
+
+.bn-hand { font-family: var(--font-hand); color: var(--pen); -webkit-text-stroke: 0.35px currentColor; font-size: 1.7rem; line-height: 1.35; }
+.bn-typed { font-family: var(--font-typed); }
+
+/* A page turning in as a tab opens. */
+.animate-in { animation: bn-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes bn-in { from { opacity: 0.2; } }
+
+.bn-cat { animation: bn-breathe 4.6s ease-in-out infinite; transform-origin: 56px 54px; }
+@keyframes bn-breathe { 50% { transform: scale(1.012, 1.045); } }
+.bn-cat-tail { transform-origin: 92px 46px; animation: bn-tail 7s ease-in-out infinite; }
+@keyframes bn-tail { 0%, 78%, 100% { transform: rotate(0); } 84% { transform: rotate(-5deg); } 91% { transform: rotate(3deg); } }
+.bn-cat-ear { transform-origin: 40px 24px; animation: bn-ear 6.3s ease-in-out infinite; }
+@keyframes bn-ear { 0%, 88%, 94%, 100% { transform: rotate(0); } 91%, 97% { transform: rotate(9deg); } }
+.bn-zz { font: italic 15px 'IM Fell English', Georgia, serif; fill: #f7efdb; opacity: 0; animation: bn-zz 4.6s ease-in infinite; }
+@keyframes bn-zz { 20% { opacity: 0; transform: translate(0, 4px); } 45% { opacity: 0.95; } 100% { opacity: 0; transform: translate(9px, -26px); } }
+
+/* Outside the window. */
 .bn-rain { animation: bn-rain 0.9s linear infinite; }
 @keyframes bn-rain { to { transform: translate(-33px, 110px); } }
 .bn-tide { animation: bn-tide 6s ease-in-out infinite; }
 @keyframes bn-tide { 50% { transform: translate(14px, -3px); } }
 .bn-flame { animation: bn-flame 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
 @keyframes bn-flame { 40% { transform: scale(1.04, 0.95); } 70% { transform: scale(0.97, 1.05); } }
-@keyframes bn-breathe { 50% { transform: scaleY(1.035); } }
-
-body {
-  margin: 0;
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
 
 /* Utility: hide scrollbars on the horizontal shelves */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Consistent keyboard focus ring (mouse users don't see it). Low specificity so
-   components with their own focus styles can still override. */
-:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 2px solid var(--color-brand-500);
-  outline-offset: 2px;
-  border-radius: 6px;
+/* Consistent keyboard focus ring (mouse users don't see it). In the base layer,
+   so a component can replace it with its own. */
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
 }
 
 /* Respect users who prefer reduced motion — near-instant, no looping animations. */
@@ -119,14 +239,6 @@ body {
 */
 .dark {
   color-scheme: dark; /* native selects, scrollbars, date pickers go dark */
-}
-
-.dark body {
-  background-color: var(--color-paper);
-  background-image:
-    radial-gradient(1100px 700px at 78% -8%, rgba(224, 145, 47, 0.16), transparent 60%),
-    radial-gradient(900px 600px at 8% 108%, rgba(190, 93, 34, 0.12), transparent 60%);
-  background-attachment: fixed;
 }
 
 /*
@@ -191,16 +303,12 @@ body {
 .md-content > :first-child { margin-top: 0; }
 .md-content > :last-child { margin-bottom: 0; }
 .md-content h3 {
-  font-family: var(--font-display, Georgia, serif);
-  font-weight: 700;
-  font-size: 1.15rem;
-  color: var(--color-brand-700);
+  font-size: 1.4rem;
+  line-height: 1.25;
   margin: 1.25em 0 0.4em;
 }
 .md-content h4 {
-  font-weight: 700;
-  font-size: 1.02rem;
-  color: var(--color-ink);
+  font-size: 1.2rem;
   margin: 1.1em 0 0.35em;
 }
 .md-content h5 { font-weight: 600; color: var(--color-ink); margin: 0.9em 0 0.3em; }
@@ -210,7 +318,7 @@ body {
 .md-content ol { list-style: decimal; }
 .md-content li { margin: 0.28em 0; padding-left: 0.15em; }
 .md-content li::marker { color: var(--color-brand-400); }
-.md-content strong { font-weight: 700; color: var(--color-ink); }
+.md-content strong { font-weight: 700; font-synthesis-weight: auto; }
 .md-content code {
   background: var(--color-stone-100);
   padding: 0.05em 0.35em;
@@ -267,11 +375,12 @@ body {
   animation: bn-page-flip 1.5s infinite ease-in-out;
 }
 
-/* A book standing face-out: a hard-edged object with a hinge, lifted on hover. */
+/* A book standing face-out: cloth and a hinge, with its cover softened to sit in
+   the room. Without a cover it keeps the cloth, a ruled frame and its title. */
 .bn-book {
-  border-radius: 3px;
-  box-shadow: 0 1px 1px rgb(45 25 10 / 0.35), 0 6px 10px -3px rgb(45 25 10 / 0.35);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: 0 5px 10px rgb(0 0 0 / 0.32);
+  transition: translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .bn-book::after {
   content: '';
@@ -279,25 +388,54 @@ body {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 1.5%, rgb(0 0 0 / 0.16) 3.5% 5%, transparent 8%);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.4) 0 2%, rgb(255 255 255 / 0.27) 4%, rgb(0 0 0 / 0.27) 7.5%, transparent 12%), var(--paper-tex);
+  mix-blend-mode: multiply;
 }
+.bn-cover img { filter: saturate(0.82) sepia(0.12) contrast(0.96); }
+.dark .bn-cover img { filter: saturate(0.75) sepia(0.25) brightness(0.88); }
+.bn-binding {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--cloth-tex);
+  background-blend-mode: multiply;
+  mix-blend-mode: multiply;
+}
+.bn-binding-title {
+  position: absolute;
+  inset: 5% 6% 5% 13%;
+  border: 1px solid #f3e6c499;
+  display: grid;
+  place-items: center;
+  padding: 4%;
+  overflow: hidden;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #f3e6c4;
+  line-height: 1.12;
+}
+button.bn-book:active, button:active > .bn-book { translate: 0 4px; }
 @media (hover: hover) {
-  .bn-book:hover { transform: translateY(-5px); box-shadow: 0 1px 1px rgb(45 25 10 / 0.35), 0 14px 18px -6px rgb(45 25 10 / 0.4); }
+  .bn-book:hover { translate: 0 -6px; }
 }
 
 /* The wooden ledge under a row of face-out books. */
 .bn-ledge {
-  height: 14px;
-  border-radius: 2px;
-  background: linear-gradient(var(--spine-1), var(--spine-2) 22%, var(--spine-3) 24%, var(--spine-4));
-  box-shadow: 0 8px 12px -5px rgb(45 25 10 / 0.35);
+  height: 16px;
+  border-radius: 1px;
+  background: linear-gradient(rgb(255 255 255 / 0.2), transparent 30%, rgb(0 0 0 / 0.27)), var(--cloth-tex) #7d5a3c;
+  background-blend-mode: normal, multiply;
+  box-shadow: 0 9px 12px -3px rgb(0 0 0 / 0.33);
 }
 
 /* One shelf of face-out books with their names written below the ledge. The rows
    are shared, so every cover stands on the same ledge whatever its name's length. */
 .bn-labeled-shelf {
   display: grid;
-  grid-template-rows: auto 14px auto;
+  grid-template-rows: auto 16px auto;
 }
 .bn-labeled-shelf > .bn-ledge { grid-area: 2 / 1 / 3 / -1; }
 .bn-labeled-shelf > :is(button, .bn-on-shelf) {
@@ -329,23 +467,40 @@ body {
   background: repeating-linear-gradient(var(--color-brand-100) 0 3px, color-mix(in oklab, var(--color-brand-200) 55%, var(--color-brand-100)) 3px 4px);
 }
 
-/* Ruled paper to write on. The lines scroll with the text. */
+/* Ruled paper to write on, by hand. The lines scroll with the text. */
 .bn-page {
-  --rule: color-mix(in oklab, var(--color-brand-300) 42%, transparent);
-  --line: 2rem;
+  --line: 2.5rem;
+  font-family: var(--font-hand);
+  font-size: 1.85rem;
   line-height: var(--line);
+  color: var(--pen);
+  caret-color: #6b2433;
+  -webkit-text-stroke: 0.35px currentColor;
   padding: 0.5rem 1rem 0.5rem 3.25rem;
-  border-radius: 4px 14px 14px 4px;
+  border-radius: 3px;
   background:
-    linear-gradient(90deg, transparent 2.5rem, color-mix(in oklab, var(--color-status-dnf) 45%, transparent) 2.5rem calc(2.5rem + 1px), transparent 0),
-    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) 0 0.25rem local,
-    var(--color-surface);
-  box-shadow: 0 1px 1px rgb(45 25 10 / 0.18), 0 8px 16px -8px rgb(45 25 10 / 0.25);
+    linear-gradient(90deg, transparent 2.5rem, rgb(140 43 43 / 0.4) 2.5rem calc(2.5rem + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(127 159 160 / 0.48) calc(var(--line) - 1px) var(--line)) 0 0.5rem local,
+    var(--paper-tex),
+    var(--card);
+  background-blend-mode: normal, normal, multiply, normal;
+  box-shadow: 0 2px 4px rgb(43 38 32 / 0.2), 0 12px 24px -8px rgb(43 38 32 / 0.27);
+}
+.bn-page::placeholder { color: var(--color-stone-500); -webkit-text-stroke: 0; }
+/* The same page in the typewriter. */
+.bn-page.bn-typed { --line: 1.9rem; font-family: var(--font-typed); font-size: 1.15rem; color: var(--color-ink); -webkit-text-stroke: 0; }
+
+/* Something the reader wrote, shown on its own sheet. */
+.bn-note {
+  padding: 1.1rem 1.35rem 0.35rem;
+  background: var(--paper-tex) var(--card);
+  background-blend-mode: multiply;
+  box-shadow: 0 2px 4px rgb(43 38 32 / 0.2), 0 12px 24px -10px rgb(43 38 32 / 0.27);
 }
 
 /* The diary continues the same paper: a margin line at the same place, with the
    day written in the margin. */
-.bn-margin { background: linear-gradient(90deg, transparent 2.5rem, color-mix(in oklab, var(--color-status-dnf) 45%, transparent) 2.5rem calc(2.5rem + 1px), transparent 0); }
+.bn-margin { background: linear-gradient(90deg, transparent 2.5rem, rgb(140 43 43 / 0.4) 2.5rem calc(2.5rem + 1px), transparent 0); }
 .bn-margin-row {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
@@ -379,12 +534,7 @@ body {
 }
 
 /* Writing inside the diary: its margin line is already there. */
-.bn-margin .bn-page {
-  padding-left: 1rem;
-  background:
-    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) 0 0.25rem local,
-    var(--color-surface);
-}
+.bn-margin .bn-page { padding-left: 1rem; background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(127 159 160 / 0.48) calc(var(--line) - 1px) var(--line)) 0 0.5rem local, var(--card); }
 
 /* A bookseller's note, hanging from the ledge its book stands on. */
 .bn-shelf-note {
@@ -393,3 +543,11 @@ body {
   background: var(--color-surface);
   box-shadow: 0 1px 1px rgb(45 25 10 / 0.18), 0 8px 14px -8px rgb(45 25 10 / 0.3);
 }
+
+/* A message slipping into a chat, and the companion thinking. */
+.bn-slip { animation: bn-slip 0.45s cubic-bezier(0.2, 1.2, 0.4, 1); }
+@keyframes bn-slip { from { opacity: 0; translate: 0 24px; } }
+.bn-dots i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; animation: bn-dot 1s infinite; }
+.bn-dots i:nth-of-type(2) { animation-delay: 0.15s; }
+.bn-dots i:nth-of-type(3) { animation-delay: 0.3s; }
+@keyframes bn-dot { 50% { translate: 0 -6px; } }

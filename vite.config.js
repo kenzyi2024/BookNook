@@ -23,7 +23,7 @@ function offlineApp() {
     enforce: 'post',
     generateBundle(_, bundle) {
       const files = Object.keys(bundle)
-        .filter((f) => /\.(js|css|png|svg|woff2)$/.test(f))
+        .filter((f) => /\.(js|css|png|svg|webp|woff2)$/.test(f))
         // The other alphabets' fonts load on demand when they're needed.
         .filter((f) => !f.endsWith('.woff2') || /-latin-(?!ext)/.test(f))
         .map((f) => `/${f}`)

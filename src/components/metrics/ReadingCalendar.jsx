@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { readingDaysMap, streaks } from '../../lib/stats';
 import { todayKey } from '../../lib/readingDates';
+import { DAY_PLATES } from '../../lib/flowers';
+import Flower from './Flower';
 
-// One hue, light to dark, by pages read that day.
+// A flower on every day with reading, bigger for more pages.
 const STEPS = [
-  { upTo: 19, cls: 'bg-brand-200 text-ink', label: 'under 20' },
-  { upTo: 49, cls: 'bg-brand-300 text-ink', label: '20 to 49' },
-  { upTo: Infinity, cls: 'bg-brand-600 text-paper', label: '50 or more' },
+  { upTo: 19, size: '70%', label: 'under 20' },
+  { upTo: 49, size: '86%', label: '20 to 49' },
+  { upTo: Infinity, size: '104%', label: '50 or more' },
 ];
 
 /** A month of reading days. Tap one to see what was read. */
@@ -51,9 +53,10 @@ export default function ReadingCalendar({ books }) {
                 aria-pressed={picked === key}
                 aria-label={`${date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}: ${info ? `${info.pages} pages` : 'no reading logged'}`}
                 style={i === 0 ? { gridColumnStart: view.getDay() + 1 } : undefined}
-                className={`aspect-square rounded-lg grid place-items-center text-sm tabular-nums ${step ? step.cls : 'text-stone-600 disabled:text-stone-400'} ${picked === key ? 'outline-2 outline-ink' : ''}`}
+                className={`relative aspect-square flex items-end justify-center pb-0.5 text-sm leading-none shadow-[inset_0_0_0_1px_var(--color-stone-300)] disabled:opacity-50 ${picked === key ? 'outline-2 outline-ink z-10' : ''}`}
               >
-                {date.getDate()}
+                {step && <Flower plate={DAY_PLATES[i % 3]} className="gd-day" style={{ height: step.size }} />}
+                <span className="relative">{date.getDate()}</span>
               </button>
             );
           })}
@@ -61,7 +64,7 @@ export default function ReadingCalendar({ books }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-4 text-xs text-stone-600">
           <span>Pages that day:</span>
           {STEPS.map((s) => (
-            <span key={s.label} className="inline-flex items-center gap-1.5"><span className={`w-3 h-3 rounded-sm ${s.cls}`} />{s.label}</span>
+            <span key={s.label} className="inline-flex items-end gap-1"><span className="h-8 flex items-end"><Flower plate={DAY_PLATES[0]} style={{ height: s.size }} /></span>{s.label}</span>
           ))}
         </div>
       </div>

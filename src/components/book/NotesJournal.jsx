@@ -9,7 +9,7 @@ import { Thought, QuoteLine } from '../journal/Entries';
 import ReflectionsHistory from '../reflections/ReflectionsHistory';
 
 /**
- * The Notes tab: a ruled page to write on, then everything written about this
+ * The Notes tab: the notebook and typewriter, then everything written about this
  * book. Thoughts and quotes are added from the same place.
  */
 export default function NotesJournal({ book, onUpdate, onReflect }) {
@@ -22,7 +22,7 @@ export default function NotesJournal({ book, onUpdate, onReflect }) {
   return (
     <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
       <div className="space-y-12 min-w-0">
-        <WritePage book={book} onUpdate={onUpdate} />
+        <WritePage book={book} books={[book]} onUpdate={onUpdate} />
         {thoughts.length > 0 && (
           <Section title="Your thoughts">
             <div className="space-y-6">

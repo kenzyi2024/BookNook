@@ -1,14 +1,14 @@
 /**
  * Shared pill/chip primitive for filters, moods, and tags. `active` fills it with
- * the brand color; otherwise it's an outlined surface pill.
+ * cloth; otherwise it's an outline.
  */
 export default function Chip({ active = false, className = '', ...props }) {
   return (
     <button
-      className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+      className={`px-3.5 min-h-11 rounded-[4px] text-sm transition-colors ${
         active
-          ? 'bg-brand-500 text-white'
-          : 'bg-surface text-stone-600 border border-stone-200 hover:border-brand-300 hover:text-brand-600'
+          ? 'bn-cloth text-cream'
+          : 'text-ink shadow-[inset_0_0_0_1.5px_var(--color-stone-300)] hover:shadow-[inset_0_0_0_1.5px_currentColor]'
       } ${className}`}
       {...props}
     />

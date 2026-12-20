@@ -18,7 +18,7 @@ export default function Switch({ label, hint, on, onChange }) {
         onClick={() => onChange(!on)}
         className="shrink-0 -my-2 -mr-1 p-2"
       >
-        <span className={`block relative w-12 h-7 rounded-full border-2 transition-colors ${on ? 'bg-brand-500 border-brand-500' : 'border-stone-500'}`}>
+        <span className={`block relative w-12 h-7 rounded-full border-2 transition-colors ${on ? 'bg-[#4d6040] border-[#4d6040]' : 'border-stone-500'}`}>
           <span className={`absolute top-1/2 -translate-y-1/2 rounded-full transition-all ${on ? 'left-[1.375rem] w-5 h-5 bg-white' : 'left-1 w-4 h-4 bg-stone-500'}`} />
         </span>
       </button>

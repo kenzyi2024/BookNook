@@ -20,6 +20,12 @@ export function diaryEntries(books) {
   return out.sort((a, b) => time(b.date) - time(a.date));
 }
 
+/**
+ * 'hand' or 'typed'. Thoughts from before there was a choice are in the reader's
+ * hand; a quote from then is '', printed like the book it's from.
+ */
+export const writtenBy = ({ kind, item }) => item.how || (kind === 'quote' ? '' : 'hand');
+
 /** Entries as months of days: [{ key, label, days: [{ key, weekday, day, entries }] }]. */
 export function byDay(entries) {
   const months = [];

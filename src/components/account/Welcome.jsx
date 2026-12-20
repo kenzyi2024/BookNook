@@ -8,7 +8,7 @@ import { useProfile } from '../../context/ProfileContext';
 import { useTheme } from '../../context/ThemeContext';
 import { protectStorage } from '../../lib/library';
 import { timeOfDay } from '../../lib/format';
-import logoImg from '../../assets/logo.png';
+import Logo from '../brand/Logo';
 
 /** First visit: the reader's own nook, ready to move in to, or to fill from another device. */
 export default function Welcome({ onImport }) {
@@ -44,12 +44,12 @@ export default function Welcome({ onImport }) {
   return (
     <div className="min-h-dvh bg-paper text-ink pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-4 sm:py-8">
-        <img src={logoImg} alt="BookNook" className="h-14 sm:h-20 w-auto -ml-1 -my-1.5" />
+        <Logo className="h-8 sm:h-11 text-heading" />
         <div className="mt-3 sm:mt-5"><NookScene finished={[]} time={time} /></div>
 
         <main className="mt-7 sm:mt-10 grid gap-x-16 gap-y-7 md:grid-cols-2">
           <div>
-            <h1 className="font-display font-semibold text-[2.1rem] sm:text-5xl leading-[1.08] tracking-tight text-balance">Make yourself at home</h1>
+            <h1 className="bn-title">Make yourself at home</h1>
             <p className="mt-3 text-lg text-stone-700 max-w-prose text-pretty">
               A quiet place to keep the books you read, the lines you love and what you thought of them.
             </p>

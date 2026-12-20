@@ -1,88 +1,78 @@
-import { Plus, Library, BarChart2, Armchair, MessageCircle, NotebookPen, User } from 'lucide-react';
-import logoImg from '../../assets/logo.png';
+import { Armchair, Lamp, Library, MessageCircle, NotebookPen, Plus, Sprout, User } from 'lucide-react';
+import Logo from '../brand/Logo';
 import SoundPlayer from '../sound/SoundPlayer';
+import { useTheme } from '../../context/ThemeContext';
+import { useSound } from '../../lib/sound';
+
+const TABS = [
+  { id: 'home', label: 'Nook', icon: Armchair },
+  { id: 'library', label: 'Shelf', icon: Library },
+  { id: 'companion', label: 'Companion', icon: MessageCircle },
+  { id: 'quotes', label: 'Journal', icon: NotebookPen },
+  { id: 'metrics', label: 'Stats', icon: Sprout },
+];
+const round = 'w-11 h-11 shrink-0 rounded-full grid place-items-center border-[1.5px] border-current overflow-hidden transition-colors';
 
 /**
- * Top navigation: logo, add-book and settings, with the view switcher in
- * the bar on wide screens and along the bottom, within thumb reach, on phones.
+ * The cloth bar: logo, sounds, the lamp, add a book and settings. The five tabs
+ * are paper markers in the bar on wide screens and along the bottom, within
+ * thumb reach, on phones.
  */
 export default function Navbar({ activeTab, onTab, onAdd, onSettings, user }) {
-  const tabs = [
-    { id: 'home', label: 'Nook', icon: <Armchair size={18} /> },
-    { id: 'library', label: 'Shelf', icon: <Library size={18} /> },
-    { id: 'companion', label: 'Companion', icon: <MessageCircle size={18} /> },
-    { id: 'quotes', label: 'Journal', icon: <NotebookPen size={18} /> },
-    { id: 'metrics', label: 'Stats', icon: <BarChart2 size={18} /> },
-  ];
-
+  const { dark, toggleDark } = useTheme();
+  const { current } = useSound();
   return (
     <>
-    <nav className="bg-paper/85 backdrop-blur-md border-b border-brand-900/10 sticky top-0 z-[60] pt-[env(safe-area-inset-top)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
-        <button
-          onClick={() => onTab('home')}
-          className="flex items-center shrink-0 transition-transform hover:scale-[1.03] origin-left"
-          aria-label="Go to your nook"
-        >
-          <img src={logoImg} alt="BookNook" className="h-14 md:h-18 w-auto object-contain" />
-        </button>
+      <header className="bn-cloth text-cream sticky top-0 z-[60] pt-[env(safe-area-inset-top)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-(--bar) flex items-center gap-2 sm:gap-2.5">
+          <button onClick={() => onTab('home')} className="mr-auto shrink-0 min-h-11 flex items-center" aria-label="Go to your nook">
+            {/* With a sound playing there's one more button, so a phone gets the short logo. */}
+            <Logo lit={dark} className={`h-[26px] lg:h-9 ${current ? 'hidden sm:block' : ''}`} />
+            {current && <Logo short lit={dark} className="h-9 sm:hidden" />}
+          </button>
 
-        <div className="hidden md:flex items-center gap-1">
-          {tabs.map((t) => {
-            const active = activeTab === t.id;
+          <nav aria-label="Main" className="hidden md:flex self-stretch items-end gap-0.5">
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => onTab(id)}
+                aria-current={activeTab === id ? 'page' : undefined}
+                className={`flex items-center gap-2 px-2.5 lg:px-4 h-12 rounded-t-[5px] ${activeTab === id ? 'bg-paper text-ink' : 'hover:bg-black/15'}`}
+              >
+                <Icon size={19} className="hidden lg:block" /> {label}
+              </button>
+            ))}
+          </nav>
+
+          <div className={current ? '' : 'hidden md:block'}><SoundPlayer className={round} /></div>
+          <button onClick={toggleDark} aria-pressed={dark} aria-label="Lamplight" title={dark ? 'Turn the lamp off' : 'Light the lamp'} className={`${round} ${dark ? 'bg-[#e6c777] text-[#2b2620] !border-[#e6c777]' : ''}`}>
+            <Lamp size={21} strokeWidth={1.75} />
+          </button>
+          <button onClick={onAdd} aria-label="Add a book" title="Add a book" className={round}><Plus size={22} strokeWidth={1.75} /></button>
+          <button onClick={onSettings} className={round} aria-label="Settings" title="Settings">
+            {user?.profilePicture ? <img src={user.profilePicture} alt="" className="w-full h-full object-cover" /> : <User size={21} strokeWidth={1.75} />}
+          </button>
+        </div>
+      </header>
+
+      <nav aria-label="Main" className="md:hidden bn-cloth text-cream fixed bottom-0 inset-x-0 z-[60] pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-5">
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const on = activeTab === id;
             return (
               <button
-                key={t.id}
-                onClick={() => onTab(t.id)}
-                aria-label={t.label}
-                aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-2 px-3 lg:px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                  active ? 'bg-brand-100 text-brand-800' : 'text-stone-600 hover:text-brand-700'
-                }`}
+                key={id}
+                onClick={() => onTab(id)}
+                aria-current={on ? 'page' : undefined}
+                className={`min-w-0 min-h-[3.75rem] flex flex-col items-center justify-center gap-1 text-[15px] leading-none ${on ? 'bg-paper text-ink' : ''}`}
               >
-                {t.icon}
-                <span>{t.label}</span>
+                <Icon size={21} strokeWidth={1.75} className={`transition-transform duration-300 ${on ? '-translate-y-0.5' : ''}`} />
+                {label}
               </button>
             );
           })}
         </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          <SoundPlayer />
-          <button
-            onClick={onAdd}
-            aria-label="Add a book"
-            className="bg-brand-500 hover:bg-brand-600 text-white p-2.5 md:px-5 md:py-2.5 rounded-full flex items-center gap-2 transition-all shadow-md hover:shadow-lg font-semibold"
-          >
-            <Plus size={18} strokeWidth={2.5} />
-            <span className="hidden md:inline text-sm">Add Book</span>
-          </button>
-
-          <button
-            onClick={onSettings}
-            className="w-11 h-11 rounded-full bg-brand-500 text-white grid place-items-center hover:bg-brand-600 transition-colors overflow-hidden"
-            aria-label="Settings"
-          >
-            {user?.profilePicture ? <img src={user.profilePicture} alt="" className="w-full h-full object-cover" /> : <User size={20} strokeWidth={2.25} />}
-          </button>
-        </div>
-      </div>
-    </nav>
-    <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-surface/95 backdrop-blur-md border-t border-stone-200 pb-[env(safe-area-inset-bottom)]">
-      <div className="grid grid-cols-5">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => onTab(t.id)}
-            aria-current={activeTab === t.id ? 'page' : undefined}
-            className={`min-h-14 flex flex-col items-center justify-center gap-1 text-xs font-semibold ${activeTab === t.id ? 'text-brand-700' : 'text-stone-600'}`}
-          >
-            {t.icon}
-            {t.label}
-          </button>
-        ))}
-      </div>
-    </nav>
+      </nav>
     </>
   );
 }

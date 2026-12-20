@@ -25,8 +25,8 @@ export default function QuickLog({ book, onUpdate, bar = true, children }) {
   return (
     <div>
       {bar && (
-        <div className="h-2 rounded-full bg-brand-100 overflow-hidden mb-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress in ${book.title}`}>
-          <div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} />
+        <div className="h-[13px] border-[1.5px] border-ink rounded-[2px] p-0.5 mb-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress in ${book.title}`}>
+          <div className="h-full bg-brand-500 transition-[width] duration-700" style={{ width: `${pct}%` }} />
         </div>
       )}
       <p className="text-sm text-stone-600 tabular-nums">Page {book.currentPage || 0} of {total}{bar ? '' : `, ${pct}% of the way`}</p>
@@ -41,9 +41,9 @@ export default function QuickLog({ book, onUpdate, bar = true, children }) {
           value={page}
           onChange={(e) => setPage(e.target.value)}
           placeholder="Page"
-          className="w-20 bg-surface border border-stone-300 rounded-xl px-3 py-2.5 text-ink tabular-nums placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          className="w-20 min-h-11 bg-transparent border-b-2 border-ink rounded-none px-1 text-center text-2xl text-ink placeholder:text-base placeholder:text-stone-500 focus:outline-none focus:border-brand-500"
         />
-        <Button type="submit" pill={false} className="py-2.5" disabled={page === ''}>I’m here</Button>
+        <Button type="submit" className="py-2.5" disabled={page === ''}>I’m here</Button>
         {children}
       </form>
     </div>

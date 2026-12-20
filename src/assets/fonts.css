@@ -1,0 +1,10 @@
+/* Lamplight's type. Every face is open source (SIL Open Font License).
+   IM Fell English is the book, Petit Formal Script its chapter titles,
+   La Belle Aurore the reader's own hand, and Special Elite the typewriter. */
+@font-face { font-family: 'Petit Formal Script'; font-display: swap; src: url('./fonts/petit-formal-script-400-normal-latin-af84a25b.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-display: swap; src: url('./fonts/im-fell-english-400-normal-latin-967e40d3.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-display: swap; src: url('./fonts/im-fell-english-400-italic-latin-a50b0f79.woff2') format('woff2'); }
+@font-face { font-family: 'La Belle Aurore'; font-display: swap; src: url('./fonts/la-belle-aurore-400-normal-latin-5cd049d9.woff2') format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-display: swap; src: url('./fonts/special-elite-400-normal-latin-f6a504bc.woff2') format('woff2'); }
+/* IM Fell's 1 looks like a small capital I, so numbers come from the typewriter. */
+@font-face { font-family: 'Booknook Figures'; font-display: swap; size-adjust: 88%; src: url('./fonts/special-elite-400-normal-latin-f6a504bc.woff2') format('woff2'); unicode-range: U+0030-0039; }

@@ -13,9 +13,9 @@ export const useToast = () => {
 let idSeq = 0;
 
 const ICONS = {
-  success: <CheckCircle size={18} className="text-status-read" />,
-  error: <XCircle size={18} className="text-status-dnf" />,
-  info: <Info size={18} className="text-status-want" />,
+  success: <CheckCircle size={18} className="opacity-80" />,
+  error: <XCircle size={18} className="opacity-80" />,
+  info: <Info size={18} className="opacity-80" />,
 };
 
 /**
@@ -56,18 +56,18 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             role="status"
-            className="flex items-start gap-3 bg-surface border border-black/5 shadow-lg shadow-black/5 rounded-2xl px-4 py-3 animate-in slide-in-from-bottom-4 fade-in"
+            className="flex items-start gap-3 bg-[#2b2620] text-[#f7efdb] dark:bg-[#f6e8c8] dark:text-[#2b2620] shadow-lg rounded-[4px] px-4 py-3 animate-in slide-in-from-bottom-4 fade-in"
           >
             <span className="mt-0.5 shrink-0">{ICONS[t.type]}</span>
-            <p className="text-sm text-ink/90 leading-snug flex-1">{t.message}</p>
+            <p className="text-base leading-snug flex-1">{t.message}</p>
             {t.action && (
-              <button onClick={() => { dismiss(t.id); t.action.onClick(); }} className="shrink-0 text-sm font-semibold text-brand-700 hover:underline underline-offset-4">
+              <button onClick={() => { dismiss(t.id); t.action.onClick(); }} className="shrink-0 min-h-7 underline underline-offset-4">
                 {t.action.label}
               </button>
             )}
             <button
               onClick={() => dismiss(t.id)}
-              className="text-stone-400 hover:text-ink transition-colors shrink-0"
+              className="opacity-70 hover:opacity-100 shrink-0 p-1.5 -m-1.5"
               aria-label="Dismiss notification"
             >
               <X size={16} />

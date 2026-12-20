@@ -29,3 +29,11 @@ export function saveTimer(bookId, timer) {
 export const elapsed = (t, now = Date.now()) => t.banked + (t.startedAt ? Math.max(0, now - t.startedAt) : 0);
 export const start = (t, now = Date.now()) => (t.startedAt ? t : { ...t, startedAt: now });
 export const pause = (t, now = Date.now()) => ({ banked: elapsed(t, now), startedAt: null });
+
+/** 65 → "01:05", 3665 → "1:01:05" */
+export function clock(seconds) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const h = Math.floor(seconds / 3600);
+  const rest = `${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
+  return h > 0 ? `${h}:${rest}` : rest;
+}

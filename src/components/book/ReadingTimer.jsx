@@ -8,17 +8,10 @@ import { AMBIANCES } from '../../lib/ambiance';
 import { useSound } from '../../lib/sound';
 import { toEmbedUrl } from '../../lib/embed';
 import { useCover } from '../../hooks/useCover';
-import { loadTimer, saveTimer, elapsed, start, pause } from '../../lib/timer';
+import { clock, loadTimer, saveTimer, elapsed, start, pause } from '../../lib/timer';
 
 const PLAYLIST_KEY = 'booknook_playlist';
 const field = 'mt-1.5 w-full bg-surface border border-stone-300 rounded-xl px-3 py-3 text-base text-ink tabular-nums placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-brand-400';
-
-function clock(seconds) {
-  const pad = (n) => String(n).padStart(2, '0');
-  const h = Math.floor(seconds / 3600);
-  const rest = `${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
-  return h > 0 ? `${h}:${rest}` : rest;
-}
 
 /**
  * A reading timer, with sounds or music to read to. It runs on the clock, so it
@@ -67,7 +60,7 @@ export default function ReadingTimer({ book, onClose, onLog }) {
         </div>
         <div className="min-w-0 pb-3">
           <h2 className="font-display font-semibold text-lg leading-tight text-ink line-clamp-2 break-words">{book.title}</h2>
-          <p role="timer" aria-live="off" className="mt-1 font-display font-semibold text-5xl sm:text-6xl leading-none text-ink tabular-nums">{clock(seconds)}</p>
+          <p role="timer" aria-live="off" className="mt-1 bn-typed text-5xl sm:text-6xl leading-none text-ink tabular-nums">{clock(seconds)}</p>
         </div>
       </div>
       <div className="bn-ledge" aria-hidden="true" />

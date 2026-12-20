@@ -43,6 +43,35 @@ describe('the on-device library', () => {
   });
 });
 
+describe('chats with the companion', () => {
+  const chat = (id, at, text = 'hi') => ({ id, bookId: null, title: '', at, messages: [{ role: 'user', text }] });
+  it('keeps every chat, the latest first, and replaces one that goes on', async () => {
+    await library.saveChat(chat('a', '2026-01-01'));
+    await library.saveChat(chat('b', '2026-01-02'));
+    await library.saveChat(chat('a', '2026-01-03', 'again'));
+    const saved = await library.chats();
+    expect(saved.map((c) => c.id)).toEqual(['a', 'b']);
+    expect(saved[0].messages[0].text).toBe('again');
+    expect((await library.deleteChat('a')).map((c) => c.id)).toEqual(['b']);
+  });
+  it('brings over the one chat older versions kept, once', async () => {
+    const meta = async (work) => {
+      await library.all(); // makes sure the database is there
+      const db = await new Promise((done) => { const r = indexedDB.open('booknook-library', 1); r.onsuccess = () => done(r.result); });
+      const store = db.transaction('meta', 'readwrite').objectStore('meta');
+      const result = await new Promise((done) => { const r = work(store); r.onsuccess = () => done(r.result); });
+      db.close();
+      return result;
+    };
+    await meta((s) => s.put({ messages: [{ role: 'user', text: 'old' }], bookId: 'x' }, 'chat'));
+    const [only] = await library.chats();
+    expect(only).toMatchObject({ bookId: 'x', messages: [{ text: 'old' }] });
+    expect(await meta((s) => s.get('chat'))).toBeUndefined();
+    await library.deleteChat(only.id);
+    expect(await library.chats()).toEqual([]);
+  });
+});
+
 describe('moving a library between devices', () => {
   const at = (d) => `2026-0${d}-01T00:00:00.000Z`;
   const base = { _id: 'a', ...dune, createdAt: at(1), updatedAt: at(1), sessions: [], quotes: [], journalEntries: [] };

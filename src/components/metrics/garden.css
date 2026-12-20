@@ -1,0 +1,70 @@
+/* Flowers cut out of their paper. By day the plates are multiplied onto the page. */
+.gd-flower { display: block; max-width: none; height: 100%; width: auto; }
+.gd-cut { filter: url(#bn-cut); }
+
+/* The bouquet. Each flower turns about the point where they're all tied. */
+.gd-bouquet { position: relative; height: 520px; margin: 0.4rem -1rem 0; overflow: clip; cursor: pointer; touch-action: pan-y; container-type: inline-size; }
+.gd-stem { position: absolute; left: 50%; bottom: 118px; width: 0; transform-origin: 0 100%; translate: calc(var(--lean, 0) * var(--depth) * 1px) 0; transition: rotate 0.7s cubic-bezier(0.3, 1.5, 0.5, 1), translate 0.5s, opacity 0.4s; }
+.gd-stem > span { position: absolute; left: 0; bottom: 0; height: 100%; transform-origin: 0 100%; scale: 0.05; opacity: 0; transition: scale 1.1s var(--wait) cubic-bezier(0.2, 1.25, 0.4, 1), opacity 0.4s var(--wait); }
+.gd-in .gd-stem > span { scale: 1; opacity: 1; }
+.gd-stem em { display: block; position: absolute; bottom: 0; height: 100%; transform-origin: 0 100%; animation: gd-sway 6s ease-in-out infinite alternate; }
+.gd-bouquet:not(.gd-in) em { animation-play-state: paused; }
+@keyframes gd-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+.gd-stem .gd-flower { position: relative; }
+.gd-picking .gd-stem { opacity: 0.22; }
+.gd-picking .gd-picked { opacity: 1; }
+.gd-wrap { position: absolute; left: 50%; bottom: 0; z-index: 30; width: 270px; translate: -50%; pointer-events: none; }
+@media (min-width: 48rem) { .gd-bouquet { height: 640px; margin-inline: 0; } }
+
+/* Tulips opening as far as their book has been read. */
+.gd-growing { position: relative; height: 300px; display: grid; grid-template-rows: 100%; justify-items: center; }
+.gd-growing .gd-flower { grid-area: 1 / 1; }
+.gd-ghost { opacity: 0.3; filter: url(#bn-cut) grayscale(1); clip-path: inset(5% 8% 6% 8%); }
+.gd-opened { clip-path: inset(93% 8% 6% 8%); transition: clip-path 1.6s 0.2s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.gd-in .gd-opened { clip-path: inset(calc((1 - var(--p)) * 89% + 4%) 8% 6% 8%); }
+.gd-mark { position: absolute; right: 0; bottom: 6%; width: 42%; text-align: right; font-style: italic; font-size: 1.0625rem; line-height: 1.5; border-bottom: 1.5px solid var(--color-brand-500); translate: 0 50%; transition: bottom 1.6s 0.2s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.gd-in .gd-mark { bottom: calc(var(--p) * 89% + 6%); }
+:root:not(.dark) .gd-growing img.gd-opened { filter: brightness(1.2) contrast(1.14) saturate(1.12); mix-blend-mode: multiply; }
+:root:not(.dark) .gd-growing img.gd-ghost { filter: grayscale(1) brightness(1.25) contrast(1.1); mix-blend-mode: multiply; opacity: 0.26; }
+@media (min-width: 48rem) { .gd-growing { height: 380px; } }
+
+/* The year as a meadow. */
+.gd-meadow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 290px; border-bottom: 3px solid var(--cloth); }
+.gd-meadow li { display: flex; justify-content: center; align-items: flex-end; height: 100%; min-width: 0; }
+.gd-grown { position: relative; width: var(--w); margin: 0 -8%; transform-origin: 50% 100%; transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.gd-grown:hover { rotate: 3deg; }
+.gd-grown[aria-pressed='true'] { rotate: -6deg; z-index: 1; }
+.gd-grown > span { position: absolute; inset: 0; transform-origin: 50% 100%; scale: 0.05; opacity: 0; transition: scale 0.9s var(--wait) cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.3s var(--wait); }
+.gd-in .gd-grown > span { scale: 1; opacity: 1; }
+.gd-grown .gd-flower { position: absolute; left: 50%; translate: -50%; }
+@media (min-width: 48rem) { .gd-meadow { height: 380px; } }
+
+/* A bunch for each kind of book. */
+.gd-bunch { display: flex; justify-content: flex-end; height: 80px; padding-right: 0.5rem; }
+.gd-bunch > span { position: relative; height: 80px; transform-origin: 50% 100%; scale: 0.1; opacity: 0; transition: scale 0.7s var(--wait) cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.3s var(--wait); }
+.gd-in .gd-bunch > span { scale: 1; opacity: 1; }
+.gd-bunch .gd-flower { position: absolute; left: 50%; translate: -50%; }
+
+/* Packets of seeds. */
+.gd-packet { display: flex; flex-direction: column; text-align: center; min-height: 20rem; padding: 0 0.75rem 1rem; border-radius: 2px; background: var(--paper-tex) var(--c); background-blend-mode: multiply; box-shadow: 0 8px 18px #1c1a0866, inset 0 0 0 1px #fff2; transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), rotate 0.35s; }
+.gd-packet::before { content: ''; height: 26px; margin: 0 -0.75rem 0.75rem; background: #0002; clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); }
+button.gd-packet:is(:hover, :active) { translate: 0 -6px; rotate: -1.5deg; }
+.gd-window { flex: 1; display: grid; place-items: center; min-height: 11rem; margin-bottom: 0.75rem; overflow: hidden; border-radius: 50% / 46%; background: var(--paper-tex) #fffaf0; background-blend-mode: multiply; }
+.gd-window .gd-flower { height: 10.5rem; }
+.gd-small { min-height: 12rem; }
+.gd-small .gd-window { min-height: 5.5rem; }
+.gd-small .gd-window .gd-flower { height: 5.4rem; }
+
+/* Planting: the packet tips, the seeds fall, and a tulip comes up. */
+.gd-bed { position: relative; height: 330px; margin-top: 0.5rem; overflow: hidden; }
+.gd-bed .gd-packet { position: absolute; left: 50%; top: 6px; width: 130px; margin-left: -65px; z-index: 4; animation: gd-pour 1.9s cubic-bezier(0.4, 0, 0.3, 1) forwards; }
+@keyframes gd-pour { 25% { transform: translate(-40px, 0) rotate(-12deg); } 45%, 70% { transform: translate(50px, -6px) rotate(152deg); } 100% { transform: translate(90px, -320px) rotate(170deg); } }
+.gd-bed u { position: absolute; left: 50%; top: 150px; width: 7px; height: 10px; border-radius: 50%; background: #8a5a35; opacity: 0; animation: gd-seed 0.75s var(--wait) cubic-bezier(0.5, 0, 0.9, 0.6) forwards; }
+.dark .gd-bed u { background: #dcb98a; }
+@keyframes gd-seed { 0% { opacity: 1; transform: none; } 99% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), 140px) rotate(200deg); } }
+.gd-sprout { position: absolute; left: 50%; bottom: 30px; height: 300px; translate: -50%; transform-origin: 50% 92%; scale: 0.04; opacity: 0; clip-path: inset(3% 9% 0); mask: linear-gradient(transparent 50%, #000 68%); animation: gd-sprout 1.5s 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+@keyframes gd-sprout { 15% { opacity: 1; } to { scale: 1; opacity: 1; } }
+.gd-soil { position: absolute; inset: auto -10px -14px; height: 68px; z-index: 3; background: var(--cloth-tex) #5b3d2a; background-blend-mode: multiply; filter: url(#bn-torn); }
+
+/* Days with reading have a flower pressed on them: bigger for more pages. */
+.gd-day { position: absolute; left: 50%; top: 2%; translate: -50%; clip-path: inset(6% 0 12% 0); }

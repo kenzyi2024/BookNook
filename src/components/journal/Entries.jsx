@@ -8,6 +8,7 @@ import { insertAt } from '../../hooks/useUndo';
 import { useCover } from '../../hooks/useCover';
 import { EntryForm } from './WritePage';
 import { fmtDate } from '../../lib/format';
+import { writtenBy } from '../../lib/journal';
 import { highlight } from '../../lib/highlights';
 import { renderMarkdown } from '../../lib/markdown';
 import { addFollowUp, questionFor } from '../../lib/reflections';
@@ -24,6 +25,7 @@ const ShareCard = lazy(() => import('../book/ShareCard'));
 
 export function Thought({ book, item, index, onUpdate, remove, source }) {
   const [editing, setEditing] = useState(false);
+  const typed = writtenBy({ kind: 'thought', item }) === 'typed';
   if (editing) {
     return (
       <EntryForm
@@ -39,8 +41,8 @@ export function Thought({ book, item, index, onUpdate, remove, source }) {
     );
   }
   return (
-    <article>
-      <div className="md-content font-display text-lg leading-relaxed text-ink max-w-prose break-words" dangerouslySetInnerHTML={{ __html: renderMarkdown(item.text) }} />
+    <article className={typed ? 'bn-note max-w-prose rotate-[-0.4deg]' : ''}>
+      <div className={`md-content max-w-prose break-words ${typed ? 'bn-typed leading-relaxed' : 'bn-hand'}`} dangerouslySetInnerHTML={{ __html: renderMarkdown(item.text) }} />
       <Footer
         source={source}
         menu={[
@@ -83,7 +85,7 @@ export function QuoteLine({ book, item, index, onUpdate, remove, onTag, source }
   }
   return (
     <article>
-      <blockquote className="font-display text-lg leading-relaxed break-words max-w-prose">
+      <blockquote className={`break-words max-w-prose ${{ hand: 'bn-hand', typed: 'bn-typed leading-loose' }[item.how] || 'text-xl leading-relaxed'}`}>
         {/* Highlighter ink is the same light color day and night, so its text stays dark. */}
         <span className="box-decoration-clone px-1 py-0.5 rounded-[2px] text-[#33281f]" style={{ backgroundColor: highlight(item.color).bg }}>{item.text}</span>
       </blockquote>
@@ -94,7 +96,7 @@ export function QuoteLine({ book, item, index, onUpdate, remove, onTag, source }
           <span className="flex flex-wrap items-center gap-x-3 text-sm text-stone-600">
             {item.page > 0 && <span>Page {item.page}</span>}
             {(item.tags || []).map((t) => (onTag
-              ? <button key={t} type="button" onClick={() => onTag(t)} className="py-1.5 hover:text-brand-700 hover:underline underline-offset-4">#{t}</button>
+              ? <button key={t} type="button" onClick={() => onTag(t)} className="min-h-11 hover:underline underline-offset-4">#{t}</button>
               : <span key={t}>#{t}</span>))}
           </span>
         )}
@@ -121,11 +123,11 @@ export function Reflection({ book, item, index, onUpdate, source }) {
   return (
     <article>
       <Question text={question} quiet />
-      <p className="mt-3 font-display text-lg leading-relaxed text-ink whitespace-pre-line break-words max-w-prose">{item.text}</p>
+      <p className="mt-3 bn-hand whitespace-pre-line break-words max-w-prose">{item.text}</p>
       {(item.followUps || []).map((f, i) => (
         <div key={i} className="mt-4 max-w-prose">
           <p className="text-sm text-stone-600">Later, on {fmtDate(f.date)}</p>
-          <p className="font-display text-lg leading-relaxed text-ink whitespace-pre-line break-words">{f.text}</p>
+          <p className="bn-hand whitespace-pre-line break-words">{f.text}</p>
         </div>
       ))}
       {adding ? (
@@ -136,7 +138,7 @@ export function Reflection({ book, item, index, onUpdate, source }) {
           />
         </div>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="mt-1 py-2.5 text-sm font-semibold text-brand-700 hover:underline underline-offset-4">Add a later thought</button>
+        <button type="button" onClick={() => setAdding(true)} className="mt-1 min-h-11 underline underline-offset-4 decoration-1">Add a later thought</button>
       )}
       <Footer source={source} menu={[{ label: 'Share as a picture', icon: Share2, onClick: () => setSharing(true) }]} />
       {sharing && <Suspense fallback={null}><ShareCard kind="reflection" book={book} answer={{ ...item, prompt: question }} onClose={() => setSharing(false)} /></Suspense>}
@@ -154,7 +156,7 @@ function FollowUp({ onSave, onCancel }) {
         onChange={(e) => setText(e.target.value)}
         aria-label="A later thought"
         placeholder="What do you think now?"
-        className="bn-page field-sizing-content w-full min-h-28 max-h-96 resize-none font-display text-lg text-ink placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-brand-400"
+        className="bn-page field-sizing-content w-full min-h-28 max-h-96 resize-none focus:outline-none focus:ring-2 focus:ring-brand-400"
       />
       <div className="flex gap-2 mt-3">
         <Button type="submit" className="py-2.5" disabled={!text.trim()}>Add it</Button>
@@ -176,7 +178,7 @@ export function Question({ text, quiet = false }) {
       {parts.map((p, i) => (
         <p key={i} className={`mb-2 whitespace-pre-line break-words ${i === 0 ? 'text-stone-600' : `text-ink ${quiet ? '' : 'font-display text-lg leading-relaxed'}`}`}>{p}</p>
       ))}
-      <p className={quiet ? 'font-semibold text-ink' : 'font-display font-semibold text-2xl leading-snug text-ink text-balance'}>{ask}</p>
+      <p className={quiet ? 'font-semibold text-ink' : 'text-2xl leading-snug text-balance'}>{ask}</p>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default function MoreMenu({ label = 'More options', items, className = ''
 
   return (
     <div className={`relative shrink-0 ${className}`} ref={ref}>
-      <button ref={button} type="button" onClick={() => setOpen(!open)} aria-label={label} aria-expanded={open} className="w-11 h-11 grid place-items-center rounded-full text-stone-600 hover:text-ink hover:bg-stone-200/60">
+      <button ref={button} type="button" onClick={() => setOpen(!open)} aria-label={label} aria-expanded={open} className="w-11 h-11 grid place-items-center rounded-full text-stone-600 hover:text-ink hover:bg-stone-300/45">
         <MoreHorizontal size={20} />
       </button>
       {open && (

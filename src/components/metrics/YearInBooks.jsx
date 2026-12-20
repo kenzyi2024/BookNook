@@ -13,7 +13,7 @@ import { highlight } from '../../lib/highlights';
 import { useCover } from '../../hooks/useCover';
 import { loadCover, loadImage } from '../../lib/coverImage';
 import { loadFonts, MOST_COVERS } from '../../lib/shareCard';
-import logoUrl from '../../assets/logo.png';
+import logoUrl from '../../assets/logo.svg';
 
 const num = (n) => n.toLocaleString();
 const count = (n, one) => `${num(n)} ${one}${n === 1 ? '' : 's'}`;
@@ -113,7 +113,7 @@ function Cover({ y, years, onYear }) {
       {years.length > 1 && (
         <label className="mt-5 flex items-center gap-2 text-stone-700">
           Tell me about
-          <select value={y.year} onChange={(e) => onYear(Number(e.target.value))} className="bg-surface border border-stone-300 rounded-full px-4 py-2 font-semibold text-ink">
+          <select value={y.year} onChange={(e) => onYear(Number(e.target.value))} className="bg-transparent border-b-[1.5px] border-ink rounded-none pl-1 pr-2 py-2 font-semibold text-ink">
             {years.map((v) => <option key={v}>{v}</option>)}
           </select>
         </label>
@@ -347,7 +347,7 @@ function Picture({ y, onAsk }) {
       <PictureMaker card={card} name={`my-${y.year}-in-books.png`} label={`A picture of the ${count(y.finished.length, 'book')} you finished in ${y.year}, standing on shelves`}>
         <label className="block">
           <span className="block text-sm font-semibold text-ink mb-1.5">Your favorite</span>
-          <select value={favorite} onChange={(e) => setFavorite(e.target.value)} className="w-full truncate bg-surface border border-stone-300 rounded-full px-4 py-2.5 text-sm font-semibold text-ink">
+          <select value={favorite} onChange={(e) => setFavorite(e.target.value)} className="w-full truncate bg-transparent border-b-[1.5px] border-ink rounded-none pl-1 pr-2 py-2.5 text-sm font-semibold text-ink">
             <option value="">Don’t show one</option>
             {choices.map((b) => <option key={b._id}>{b.title}</option>)}
           </select>

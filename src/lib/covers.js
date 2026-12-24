@@ -176,3 +176,6 @@ export async function resolveCover(title, author, knownUrl = '') {
     release();
   }
 }
+
+/** Every cover address found so far, so saved pictures of them are kept. */
+export const knownCoverUrls = () => Object.values(mem).map((c) => c.display).filter(Boolean);

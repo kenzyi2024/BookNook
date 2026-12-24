@@ -8,6 +8,7 @@
 import { newId } from './bookShape';
 import { isSameTitle } from './recommendations';
 import { mergeLibraries } from './libraryFile';
+import { forgetAllCovers } from './coverStore';
 
 const DB_NAME = 'booknook-library';
 const BOOKS = 'books';
@@ -187,9 +188,10 @@ export const library = {
   /**
    * Erase everything BookNook keeps on this device: the library and profile, and
    * what's saved beside them, such as the covers list (which names the books),
-   * timers and settings.
+   * timers, settings and the saved cover pictures.
    */
   eraseAll: async () => {
+    await forgetAllCovers();
     await transact('readwrite', async (books, meta) => {
       await ask(books.clear());
       await ask(meta.clear());

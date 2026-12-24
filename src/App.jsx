@@ -26,6 +26,7 @@ import { useToast } from './components/ui/ToastProvider';
 import { buildMockBooks, buildMockGadgets, DEMO_TAG, isDemoBook } from './lib/mockLibrary';
 import { library, onOtherTabChange } from './lib/library';
 import { parseLibrary } from './lib/libraryFile';
+import { warmCovers } from './lib/warmCovers';
 
 export default function App() {
   const { profile: user, status, updateProfile, reload: reloadProfile } = useProfile();
@@ -76,6 +77,11 @@ export default function App() {
     reloadBooks(); // eslint-disable-line react-hooks/set-state-in-effect -- state is set after the read
     return onOtherTabChange(() => { reloadBooks(); reloadProfile(); });
   }, [status, reloadBooks, reloadProfile]);
+
+  // Every cover gets ready in the background, so it's there before it's needed.
+  useEffect(() => {
+    if (booksLoaded) warmCovers(books);
+  }, [booksLoaded, books]);
 
   // Tabs, open books and the Add Book window are browser history entries, so the
   // phone's back button or swipe returns to the previous screen instead of

@@ -8,6 +8,7 @@ import { ProfileProvider } from './context/ProfileContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { initAnalytics } from './lib/analytics';
+import { openSavedCovers } from './lib/coverStore';
 
 // Public pages are only needed on their own routes — load them on demand so
 // they stay out of the main app bundle.
@@ -36,10 +37,13 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <ThemeProvider>
-      <ToastProvider>{pickRoute()}</ToastProvider>
-    </ThemeProvider>
-  </StrictMode>
-);
+// Saved covers are read first (half a second at most), so the shelf opens with them in place.
+openSavedCovers().then(() => {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <ThemeProvider>
+        <ToastProvider>{pickRoute()}</ToastProvider>
+      </ThemeProvider>
+    </StrictMode>
+  );
+});

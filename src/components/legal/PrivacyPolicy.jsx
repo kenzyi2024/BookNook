@@ -1,7 +1,7 @@
 import LegalLayout from './LegalLayout';
 import { CONTACT_EMAIL } from '../../lib/contact';
 
-const LAST_UPDATED = 'December 20, 2026';
+const LAST_UPDATED = 'December 23, 2026';
 
 const H = ({ children }) => (
   <h2 className="font-display font-bold text-xl text-ink mt-8 mb-2">{children}</h2>
@@ -35,7 +35,8 @@ export default function PrivacyPolicy() {
       </P>
       <P>
         <strong>Book search and covers.</strong> Titles and authors are sent to Google Books and Open
-        Library to find details and cover pictures, and covers load from their websites.
+        Library to find details and cover pictures, and covers load from their websites. Covers are
+        then saved on your device so they show straight away next time.
       </P>
       <P>
         <strong>Flower pictures.</strong> The flowers on your Stats page load from the Cleveland Museum

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCover } from '../../hooks/useCover';
 import { preloadImage } from '../../lib/imageCache';
+import { savedCover } from '../../lib/coverStore';
 import { formatReadingDate } from '../../lib/readingDates';
 import BookCover from '../ui/BookCover';
 
@@ -48,7 +49,7 @@ export default function BookSpine({ book, onSelect, onPersistCover, index = 0 })
   const btnRef = useRef(null);
   useEffect(() => {
     const el = btnRef.current;
-    if (!coverUrl || !el) return;
+    if (!coverUrl || !el || savedCover(coverUrl)) return;
     if (typeof IntersectionObserver === 'undefined') { preloadImage(coverUrl); return; }
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {

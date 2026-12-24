@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isImageReady, isImageFailed, markImageLoaded, markImageFailed } from '../../lib/imageCache';
+import { savedCover, keepCover } from '../../lib/coverStore';
 
 /**
  * A book cover that always looks intentional. A cloth binding, stamped
@@ -8,9 +9,10 @@ import { isImageReady, isImageFailed, markImageLoaded, markImageFailed } from '.
  * missing image keeps the placeholder. A reader never sees a blank box, a
  * spinner, or a broken-image glyph.
  *
- * Covers already loaded anywhere in this session (see lib/imageCache) paint at
- * full opacity immediately — no fade — so re-mounting a cover (a hover card
- * reopening, navigating back to a view) never looks like a reload.
+ * Covers saved on the device (see lib/coverStore) or already loaded in this
+ * session (see lib/imageCache) paint at full opacity immediately — no fade — so
+ * a cover never looks like it is loading again. A cover that loads from the
+ * network is then saved, so next time it shows straight away.
  *
  * Size the cover via `className` (e.g. "w-16 h-24"). `titleClass` scales the
  * fallback title text; pass `showTitle={false}` for very small thumbnails.
@@ -32,12 +34,16 @@ export default function BookCover({
   // `instant`: this URL already loaded somewhere this session, so skip the fade.
   // `loaded`: this <img> has fired load — only then is the placeholder hidden,
   // so even a cover the browser has to refetch never shows an empty box.
-  const fresh = () => ({ url, loaded: false, instant: isImageReady(url) });
+  // `src`: the saved picture if there is one, fixed per URL so it never swaps mid-view.
+  const fresh = () => {
+    const saved = savedCover(url);
+    return { url, src: saved || url, loaded: false, instant: Boolean(saved) || isImageReady(url) };
+  };
   const [state, setState] = useState(fresh);
   const current = state.url === url ? state : fresh();
   if (current !== state) setState(current);
 
-  const failed = isImageFailed(url) && !current.loaded;
+  const failed = current.src === url && isImageFailed(url) && !current.loaded;
   const shade = book?.spineColor || '';
   const tintClass = shade ? '' : (book?.coverColor || 'bg-brand-400');
   const showImg = Boolean(url) && !failed;
@@ -58,16 +64,22 @@ export default function BookCover({
 
       {showImg ? (
         <img
-          src={url}
+          src={current.src}
           alt={book?.title ? `Cover of ${book.title}` : 'Book cover'}
           loading={priority === 'high' || current.instant ? 'eager' : 'lazy'}
           fetchPriority={priority === 'high' ? 'high' : undefined}
           decoding="async"
           onLoad={() => {
             markImageLoaded(url);
+            if (current.src === url) keepCover(url);
             setState((s) => (s.url === url ? { ...s, loaded: true } : s));
           }}
           onError={() => {
+            // A saved picture that can't be read: load it from the network instead.
+            if (current.src !== url) {
+              setState((s) => (s.url === url ? { ...s, src: url, instant: false } : s));
+              return;
+            }
             markImageFailed(url);
             setState((s) => (s.url === url ? { ...s, loaded: false } : s));
           }}
